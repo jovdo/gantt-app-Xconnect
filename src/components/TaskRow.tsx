@@ -1,0 +1,79 @@
+import { useRef } from 'react';
+import { Task } from '../types';
+import { addDays, diffDays, formatShort } from '../dateUtils';
+
+interface Props {
+  task: Task;
+  rangeStart: string;
+  dayWidth: number;
+  onUpdate: (patch: Partial<Omit<Task, 'id'>>) => void;
+  onRemove: () => void;
+}
+
+type DragMode = 'move' | 'resize';
+
+export default function TaskRow({ task, rangeStart, dayWidth, onUpdate, onRemove }: Props) {
+  const dragState = useRef<{ mode: DragMode; startX: number; origStart: string; origDuration: number } | null>(null);
+
+  const offsetDays = diffDays(rangeStart, task.start);
+  const left = offsetDays * dayWidth;
+  const width = task.durationDays * dayWidth;
+
+  const onPointerDown = (mode: DragMode) => (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragState.current = { mode, startX: e.clientX, origStart: task.start, origDuration: task.durationDays };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragState.current;
+    if (!state) return;
+    const deltaDays = Math.round((e.clientX - state.startX) / dayWidth);
+    if (state.mode === 'move') {
+      onUpdate({ start: addDays(state.origStart, deltaDays) });
+    } else {
+      onUpdate({ durationDays: Math.max(1, state.origDuration + deltaDays) });
+    }
+  };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    dragState.current = null;
+    e.currentTarget.releasePointerCapture(e.pointerId);
+  };
+
+  return (
+    <div className="gantt-row">
+      <div className="gantt-task-name">
+        <input
+          value={task.name}
+          onChange={(e) => onUpdate({ name: e.target.value })}
+          aria-label="Taaknaam"
+        />
+        <span className="gantt-task-dates">
+          {formatShort(task.start)} – {formatShort(addDays(task.start, task.durationDays - 1))}
+        </span>
+        <button className="btn btn--small" onClick={onRemove} title="Taak verwijderen">
+          ✕
+        </button>
+      </div>
+      <div className="gantt-lane">
+        <div
+          className="gantt-bar"
+          style={{ left, width }}
+          onPointerDown={onPointerDown('move')}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          title={`${task.name} — versleep om te verplaatsen`}
+        >
+          <span className="gantt-bar-label">{task.name}</span>
+          <div
+            className="gantt-bar-resize"
+            onPointerDown={onPointerDown('resize')}
+            title="Sleep om de duur aan te passen"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

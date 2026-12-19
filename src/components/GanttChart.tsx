@@ -1,0 +1,91 @@
+import { useMemo } from 'react';
+import { Task } from '../types';
+import { addDays, diffDays, formatShort, parseISODate } from '../dateUtils';
+import TaskRow from './TaskRow';
+
+export const DAY_WIDTH = 40;
+const PADDING_DAYS = 3;
+
+interface Props {
+  tasks: Task[];
+  onUpdateTask: (id: string, patch: Partial<Omit<Task, 'id'>>) => void;
+  onRemoveTask: (id: string) => void;
+}
+
+export default function GanttChart({ tasks, onUpdateTask, onRemoveTask }: Props) {
+  const { start, dayCount } = useMemo(() => {
+    let min = tasks.length
+      ? tasks.reduce((acc, t) => (t.start < acc ? t.start : acc), tasks[0].start)
+      : addDays(new Date().toISOString().slice(0, 10), 0);
+    let max = tasks.length
+      ? tasks.reduce(
+          (acc, t) => {
+            const end = addDays(t.start, t.durationDays - 1);
+            return end > acc ? end : acc;
+          },
+          addDays(min, 6)
+        )
+      : addDays(min, 13);
+    min = addDays(min, -PADDING_DAYS);
+    max = addDays(max, PADDING_DAYS);
+    return { start: min, dayCount: diffDays(min, max) + 1 };
+  }, [tasks]);
+
+  const days = useMemo(() => {
+    return Array.from({ length: dayCount }, (_, i) => addDays(start, i));
+  }, [start, dayCount]);
+
+  const todayIdx = diffDays(start, new Date().toISOString().slice(0, 10));
+
+  return (
+    <div className="gantt">
+      <div className="gantt-scroll">
+        <div className="gantt-header" style={{ width: 200 + dayCount * DAY_WIDTH }}>
+          <div className="gantt-corner">Taak</div>
+          <div className="gantt-timeline">
+            {days.map((d) => {
+              const dt = parseISODate(d);
+              const isMonday = dt.getDay() === 1;
+              return (
+                <div
+                  key={d}
+                  className={`gantt-day${isMonday ? ' gantt-day--week' : ''}`}
+                  style={{ width: DAY_WIDTH }}
+                  title={d}
+                >
+                  {dt.getDate()}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="gantt-body">
+          {tasks.map((task) => (
+            <TaskRow
+              key={task.id}
+              task={task}
+              rangeStart={start}
+              dayWidth={DAY_WIDTH}
+              onUpdate={(patch) => onUpdateTask(task.id, patch)}
+              onRemove={() => onRemoveTask(task.id)}
+            />
+          ))}
+          {tasks.length === 0 && (
+            <div className="gantt-empty">Geen taken — voeg een taak toe om te beginnen.</div>
+          )}
+        </div>
+
+        {todayIdx >= 0 && todayIdx < dayCount && (
+          <div
+            className="gantt-today"
+            style={{ left: 200 + todayIdx * DAY_WIDTH + DAY_WIDTH / 2 }}
+          />
+        )}
+      </div>
+      <div className="gantt-footer">
+        Periode: {formatShort(start)} t/m {formatShort(days[days.length - 1])}
+      </div>
+    </div>
+  );
+}
