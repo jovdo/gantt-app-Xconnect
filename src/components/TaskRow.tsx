@@ -42,24 +42,34 @@ export default function TaskRow({ task, rangeStart, dayWidth, onUpdate, onRemove
     e.currentTarget.releasePointerCapture(e.pointerId);
   };
 
+  const rowClass =
+    task.type === 'project' ? 'gantt-row gantt-row--project'
+    : task.type === 'sub' ? 'gantt-row gantt-row--sub'
+    : 'gantt-row';
+  const barClass =
+    task.type === 'project' ? 'gantt-bar gantt-bar--project'
+    : task.type === 'sub' ? 'gantt-bar gantt-bar--sub'
+    : 'gantt-bar';
+
   return (
-    <div className="gantt-row">
+    <div className={rowClass}>
       <div className="gantt-task-name">
         <input
           value={task.name}
           onChange={(e) => onUpdate({ name: e.target.value })}
-          aria-label="Taaknaam"
+          aria-label="Naam"
         />
+        {task.quantity != null && <span className="gantt-qty">×{task.quantity}</span>}
         <span className="gantt-task-dates">
           {formatShort(task.start)} – {formatShort(addDays(task.start, task.durationDays - 1))}
         </span>
-        <button className="btn btn--small" onClick={onRemove} title="Taak verwijderen">
+        <button className="btn btn--small" onClick={onRemove} title="Verwijderen">
           ✕
         </button>
       </div>
       <div className="gantt-lane">
         <div
-          className="gantt-bar"
+          className={barClass}
           style={{ left, width }}
           onPointerDown={onPointerDown('move')}
           onPointerMove={onPointerMove}
