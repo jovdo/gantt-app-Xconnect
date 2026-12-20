@@ -42,12 +42,15 @@ export default function TaskRow({ task, rangeStart, dayWidth, onUpdate, onRemove
     e.currentTarget.releasePointerCapture(e.pointerId);
   };
 
+  const level = task.level ?? (task.type === 'sub' ? 1 : 0);
   const rowClass =
     task.type === 'project' ? 'gantt-row gantt-row--project'
+    : level >= 2 ? 'gantt-row gantt-row--deep'
     : task.type === 'sub' ? 'gantt-row gantt-row--sub'
     : 'gantt-row';
   const barClass =
     task.type === 'project' ? 'gantt-bar gantt-bar--project'
+    : level >= 2 ? 'gantt-bar gantt-bar--deep'
     : task.type === 'sub' ? 'gantt-bar gantt-bar--sub'
     : 'gantt-bar';
 
