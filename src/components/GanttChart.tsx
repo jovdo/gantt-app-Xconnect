@@ -37,10 +37,15 @@ export default function GanttChart({ tasks, onUpdateTask, onRemoveTask }: Props)
 
   const todayIdx = diffDays(start, new Date().toISOString().slice(0, 10));
 
+  const nameColWidth = useMemo(() => {
+    const maxLen = tasks.reduce((m, t) => Math.max(m, t.name.length), 'Taak'.length);
+    return Math.min(360, Math.max(160, Math.ceil(maxLen * 8) + 100));
+  }, [tasks]);
+
   return (
-    <div className="gantt">
+    <div className="gantt" style={{ '--name-col-width': `${nameColWidth}px` } as React.CSSProperties}>
       <div className="gantt-scroll">
-        <div className="gantt-header" style={{ width: 200 + dayCount * DAY_WIDTH }}>
+        <div className="gantt-header" style={{ width: nameColWidth + dayCount * DAY_WIDTH }}>
           <div className="gantt-corner">Taak</div>
           <div className="gantt-timeline">
             {days.map((d) => {
@@ -79,7 +84,7 @@ export default function GanttChart({ tasks, onUpdateTask, onRemoveTask }: Props)
         {todayIdx >= 0 && todayIdx < dayCount && (
           <div
             className="gantt-today"
-            style={{ left: 200 + todayIdx * DAY_WIDTH + DAY_WIDTH / 2 }}
+            style={{ left: nameColWidth + todayIdx * DAY_WIDTH + DAY_WIDTH / 2 }}
           />
         )}
       </div>
