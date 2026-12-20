@@ -27,7 +27,16 @@ export default function GeneralPanel({ items, onAdd }: Props) {
       </div>
       <div className="general-items">
         {items.map((item) => (
-          <div key={item.id} className="general-item">
+          <div
+            key={item.id}
+            className="general-item"
+            draggable
+            title="Sleep naar de tijdlijn om een planningblok te plaatsen"
+            onDragStart={(e) => {
+              e.dataTransfer.setData('application/x-general-item', JSON.stringify(item));
+              e.dataTransfer.effectAllowed = 'copy';
+            }}
+          >
             <span className="general-swatch" style={{ background: item.color }} />
             <span>{item.name}</span>
           </div>

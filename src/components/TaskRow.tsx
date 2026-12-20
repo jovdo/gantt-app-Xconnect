@@ -59,6 +59,8 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
     : task.type === 'sub' ? 'gantt-bar gantt-bar--sub'
     : 'gantt-bar';
 
+  const showBar = task.type !== 'project' && task.type !== 'sub';
+
   return (
     <div className={rowClass}>
       <div className="gantt-task-name">
@@ -86,10 +88,10 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
         </button>
       </div>
       <div className="gantt-lane">
-        {task.type !== 'project' && (
+        {showBar && (
         <div
           className={barClass}
-          style={{ left, width }}
+          style={{ left, width, background: task.color }}
           onPointerDown={onPointerDown('move')}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
