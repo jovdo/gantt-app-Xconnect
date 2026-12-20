@@ -48,12 +48,14 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
   const level = task.level ?? (task.type === 'sub' ? 1 : 0);
   const rowClass =
     task.type === 'project' ? 'gantt-row gantt-row--project'
-    : level >= 2 ? 'gantt-row gantt-row--deep'
+    : level >= 3 ? 'gantt-row gantt-row--deep3'
+    : level === 2 ? 'gantt-row gantt-row--deep'
     : task.type === 'sub' ? 'gantt-row gantt-row--sub'
     : 'gantt-row';
   const barClass =
     task.type === 'project' ? 'gantt-bar gantt-bar--project'
-    : level >= 2 ? 'gantt-bar gantt-bar--deep'
+    : level >= 3 ? 'gantt-bar gantt-bar--deep3'
+    : level === 2 ? 'gantt-bar gantt-bar--deep'
     : task.type === 'sub' ? 'gantt-bar gantt-bar--sub'
     : 'gantt-bar';
 
