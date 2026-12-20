@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { GeneralItem, Task } from '../types';
+import { Task } from '../types';
 import { addDays, diffDays, formatShort, parseISODate } from '../dateUtils';
 import TaskRow from './TaskRow';
 
@@ -14,10 +14,9 @@ interface Props {
   onToggleCollapsed: (id: string) => void;
   onUpdateTask: (id: string, patch: Partial<Omit<Task, 'id'>>) => void;
   onRemoveTask: (id: string) => void;
-  onDropName: (item: GeneralItem, dateISO: string) => void;
 }
 
-export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpdateTask, onRemoveTask, onDropName }: Props) {
+export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpdateTask, onRemoveTask }: Props) {
   const { start, dayCount } = useMemo(() => {
     let min = tasks.length
       ? tasks.reduce((acc, t) => (t.start < acc ? t.start : acc), tasks[0].start)
@@ -98,27 +97,9 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
     return set;
   }, [tasks]);
 
-  const onDragOver = (e: React.DragEvent) => {
-    if (e.dataTransfer.types.includes('application/x-general-item')) {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'copy';
-    }
-  };
-
-  const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    const raw = e.dataTransfer.getData('application/x-general-item');
-    if (!raw) return;
-    e.preventDefault();
-    const item = JSON.parse(raw) as GeneralItem;
-    const el = e.currentTarget;
-    const x = e.clientX - el.getBoundingClientRect().left + el.scrollLeft;
-    const dayIdx = Math.max(0, Math.floor((x - nameColWidth) / DAY_WIDTH));
-    onDropName(item, addDays(start, dayIdx));
-  };
-
   return (
     <div className="gantt" style={{ '--name-col-width': `${nameColWidth}px` } as React.CSSProperties}>
-      <div className="gantt-scroll" onDragOver={onDragOver} onDrop={onDrop}>
+      <div className="gantt-scroll">
         <div className="gantt-header" style={{ width: nameColWidth + dayCount * DAY_WIDTH }}>
           <div className="gantt-corner">Taak</div>
           <div className="gantt-timeline">
@@ -168,7 +149,7 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
           ))}
           {tasks.length === 0 && (
             <div className="gantt-empty">
-              Nog geen planning — sleep een naam uit "Algemene dingen" hierheen.
+              Nog geen planning — maak een project aan en sleep een naam uit "Algemene dingen" op een subregel.
             </div>
           )}
         </div>

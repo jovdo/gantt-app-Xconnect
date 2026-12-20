@@ -19,20 +19,6 @@ export default function App() {
     ]);
   };
 
-  const dropNameOnTimeline = (item: GeneralItem, dateISO: string) => {
-    setTasks((prev) => [
-      ...prev,
-      {
-        id: `n${Date.now()}`,
-        name: item.name,
-        start: dateISO,
-        durationDays: 1,
-        type: 'task',
-        color: item.color,
-      },
-    ]);
-  };
-
   const toggleCollapsed = (id: string) => {
     setCollapsed((prev) => {
       const next = new Set(prev);
@@ -169,7 +155,6 @@ export default function App() {
         onToggleCollapsed={toggleCollapsed}
         onUpdateTask={updateTask}
         onRemoveTask={removeTask}
-        onDropName={dropNameOnTimeline}
       />
       <GeneralPanel items={generalItems} onAdd={addGeneralItem} />
       {modalOpen && (
