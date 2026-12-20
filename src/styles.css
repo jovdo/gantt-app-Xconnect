@@ -2,24 +2,33 @@
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   background: #f4f6f8;
   color: #1f2933;
+  overflow: hidden;
 }
 
 .app {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
 }
 
 .app-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .app-header h1 {
@@ -54,6 +63,10 @@ body {
 }
 
 .gantt {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   background: #fff;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
@@ -62,7 +75,9 @@ body {
 
 .gantt-scroll {
   position: relative;
-  overflow-x: auto;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
 }
 
 .gantt-header {
@@ -207,6 +222,7 @@ body {
 }
 
 .gantt-footer {
+  flex-shrink: 0;
   padding: 8px 12px;
   font-size: 0.75rem;
   color: #64748b;
