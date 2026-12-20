@@ -5,18 +5,8 @@ import GanttChart from './components/GanttChart';
 import NewProjectModal from './components/NewProjectModal';
 import GeneralPanel from './components/GeneralPanel';
 
-function seedTasks(): Task[] {
-  const today = todayISO();
-  return [
-    { id: 't1', name: 'Ontwerp', start: today, durationDays: 5 },
-    { id: 't2', name: 'Ontwicklung', start: addDays(today, 5), durationDays: 10 },
-    { id: 't3', name: 'Testen', start: addDays(today, 15), durationDays: 4 },
-    { id: 't4', name: 'Oplevering', start: addDays(today, 19), durationDays: 2 },
-  ];
-}
-
 export default function App() {
-  const [tasks, setTasks] = useState<Task[]>(seedTasks);
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [generalItems, setGeneralItems] = useState<GeneralItem[]>([]);
@@ -26,6 +16,20 @@ export default function App() {
     setGeneralItems((prev) => [
       ...prev,
       { id: `g${Date.now()}`, name, color: `hsl(${hue}, 70%, 55%)` },
+    ]);
+  };
+
+  const dropNameOnTimeline = (item: GeneralItem, dateISO: string) => {
+    setTasks((prev) => [
+      ...prev,
+      {
+        id: `n${Date.now()}`,
+        name: item.name,
+        start: dateISO,
+        durationDays: 1,
+        type: 'task',
+        color: item.color,
+      },
     ]);
   };
 
@@ -165,6 +169,7 @@ export default function App() {
         onToggleCollapsed={toggleCollapsed}
         onUpdateTask={updateTask}
         onRemoveTask={removeTask}
+        onDropName={dropNameOnTimeline}
       />
       <GeneralPanel items={generalItems} onAdd={addGeneralItem} />
       {modalOpen && (

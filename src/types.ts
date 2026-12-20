@@ -9,6 +9,8 @@ export interface Task {
   /** 0 = losstaand/project, 1 = subregel, 2 = sub-subregel */
   level?: number;
   quantity?: number;
+  /** eigen kleur (bijv. vanuit 'Algemene dingen') */
+  color?: string;
 }
 
 export interface GeneralItem {
