@@ -30,26 +30,26 @@ export default function App() {
       quantity: input.cabinets,
     };
     const subs: Task[] = [];
-    if (input.tekenwerk != null) {
+    const tekenwerkCount = Math.min(100, input.tekenwerk ?? 0);
+    for (let i = 0; i < tekenwerkCount; i++) {
       subs.push({
-        id: `${projectId}-tw`,
-        name: 'Tekenwerk',
+        id: `${projectId}-tw-${i}`,
+        name: `Tekenwerk ${i + 1}`,
         start: today,
         durationDays: 3,
         type: 'sub',
         parentId: projectId,
-        quantity: input.tekenwerk,
       });
     }
-    if (input.kastenbouw != null) {
+    const kastenbouwCount = Math.min(100, input.kastenbouw ?? 0);
+    for (let i = 0; i < kastenbouwCount; i++) {
       subs.push({
-        id: `${projectId}-kb`,
-        name: 'Kastenbouw',
+        id: `${projectId}-kb-${i}`,
+        name: `Kastenbouw ${i + 1}`,
         start: addDays(today, 3),
         durationDays: 4,
         type: 'sub',
         parentId: projectId,
-        quantity: input.kastenbouw,
       });
     }
     setTasks((prev) => [...prev, project, ...subs]);
