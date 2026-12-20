@@ -229,3 +229,142 @@ body {
   border-top: 1px solid #e2e8f0;
   background: #f8fafc;
 }
+
+.gantt-row--project {
+  background: #eef2ff;
+}
+
+.gantt-row--project .gantt-task-name input {
+  font-weight: 700;
+}
+
+.gantt-row--sub .gantt-task-name {
+  padding-left: 28px;
+}
+
+.gantt-row--sub .gantt-task-name input {
+  font-weight: 400;
+  color: #475569;
+}
+
+.gantt-bar--project {
+  background: #0f172a;
+}
+
+.gantt-bar--sub {
+  background: #38bdf8;
+}
+
+.gantt-qty {
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: #e2e8f0;
+  color: #334155;
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+}
+
+.modal h2 {
+  margin: 0 0 16px;
+  font-size: 1.1rem;
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.modal-field input[type='text'],
+.modal-field input:not([type]) {
+  font-weight: 400;
+}
+
+.modal-field input {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 0.9rem;
+}
+
+.modal-field input:focus {
+  border-color: #2563eb;
+  outline: none;
+}
+
+.modal-checks {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 8px 12px 12px;
+}
+
+.modal-checks legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+  padding: 0 4px;
+}
+
+.modal-checks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.modal-qty {
+  width: 64px;
+  margin-left: auto;
+}
+
+.modal-qty:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn--ghost {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.btn--ghost:hover {
+  background: #d1d5db;
+}
+
+.btn:disabled {
+  background: #93c5fd;
+  cursor: not-allowed;
+}
