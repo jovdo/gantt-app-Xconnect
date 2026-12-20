@@ -34,7 +34,7 @@ export default function App() {
       const twId = `${projectId}-tw-${i}`;
       subs.push({
         id: twId,
-        name: `Tekenwerk ${i + 1}`,
+        name: `RK${i + 1}`,
         start: today,
         durationDays: 3,
         type: 'sub',
