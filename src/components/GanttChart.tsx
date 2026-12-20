@@ -41,7 +41,7 @@ export default function GanttChart({ tasks, onUpdateTask, onRemoveTask }: Props)
     const projects = tasks.filter((t) => t.type === 'project');
     const names = projects.length > 0 ? projects : tasks;
     const maxLen = names.reduce((m, t) => Math.max(m, t.name.length), 'Taak'.length);
-    return Math.min(360, Math.max(160, Math.ceil(maxLen * 8) + 100));
+    return Math.max(160, Math.ceil(maxLen * 8) + 100);
   }, [tasks]);
 
   return (
