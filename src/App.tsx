@@ -57,7 +57,7 @@ export default function App() {
     for (let i = 0; i < kastenbouwCount; i++) {
       subs.push({
         id: `${projectId}-kb-${i}`,
-        name: `Kastenbouw ${i + 1}`,
+        name: `RK${i + 1}`,
         start: addDays(today, 3),
         durationDays: 4,
         type: 'sub',
