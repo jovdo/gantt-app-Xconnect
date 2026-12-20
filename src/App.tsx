@@ -27,7 +27,6 @@ export default function App() {
       start: today,
       durationDays: 7,
       type: 'project',
-      quantity: input.cabinets,
     };
     const subs: Task[] = [];
     const tekenwerkCount = Math.min(100, input.tekenwerk ?? 0);

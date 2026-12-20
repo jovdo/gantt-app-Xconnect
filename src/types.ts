@@ -11,10 +11,8 @@ export interface Task {
 
 export interface NewProjectInput {
   name: string;
-  /** aantal regelkasten van het project */
-  cabinets: number;
-  /** aantal tekenwerk, alleen als het vinkje aan staat */
+  /** aantal tekenwerk-subregels, alleen als het vinkje aan staat */
   tekenwerk?: number;
-  /** aantal kastenbouw, alleen als het vinkje aan staat */
+  /** aantal kastenbouw-subregels, alleen als het vinkje aan staat */
   kastenbouw?: number;
 }
