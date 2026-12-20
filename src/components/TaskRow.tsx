@@ -86,6 +86,7 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
         </button>
       </div>
       <div className="gantt-lane">
+        {task.type !== 'project' && (
         <div
           className={barClass}
           style={{ left, width }}
@@ -101,6 +102,7 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
             title="Sleep om de duur aan te passen"
           />
         </div>
+        )}
       </div>
     </div>
   );
