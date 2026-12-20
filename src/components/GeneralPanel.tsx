@@ -20,28 +20,32 @@ export default function GeneralPanel({ items, onAdd }: Props) {
   return (
     <section className="general-panel">
       <div className="general-header">
-        <h2>Algemene dingen</h2>
-        <button className="btn" onClick={() => setOpen(true)}>
-          + Naam
-        </button>
+        <h2>Algemeen</h2>
       </div>
-      <div className="general-items">
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="general-item"
-            draggable
-            title="Sleep naar de tijdlijn om een planningblok te plaatsen"
-            onDragStart={(e) => {
-              e.dataTransfer.setData('application/x-general-item', JSON.stringify(item));
-              e.dataTransfer.effectAllowed = 'copy';
-            }}
-          >
-            <span className="general-swatch" style={{ background: item.color }} />
-            <span>{item.name}</span>
-          </div>
-        ))}
-        {items.length === 0 && <span className="general-empty">Nog geen namen toegevoegd</span>}
+      <div className="general-sub">
+        <div className="general-sub-header">
+          <button className="btn" onClick={() => setOpen(true)}>
+            + Naam
+          </button>
+        </div>
+        <div className="general-items">
+          {items.map((item) => (
+            <div
+              key={item.id}
+              className="general-item"
+              draggable
+              title="Sleep naar de tijdlijn om een planningblok te plaatsen"
+              onDragStart={(e) => {
+                e.dataTransfer.setData('application/x-general-item', JSON.stringify(item));
+                e.dataTransfer.effectAllowed = 'copy';
+              }}
+            >
+              <span className="general-swatch" style={{ background: item.color }} />
+              <span>{item.name}</span>
+            </div>
+          ))}
+          {items.length === 0 && <span className="general-empty">Nog geen namen toegevoegd</span>}
+        </div>
       </div>
 
       {open && (
