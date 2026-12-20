@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Task } from '../types';
+import { GeneralItem, Task } from '../types';
 import { addDays, diffDays, formatShort } from '../dateUtils';
 
 interface Props {
@@ -59,7 +59,24 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
     : task.type === 'sub' ? 'gantt-bar gantt-bar--sub'
     : 'gantt-bar';
 
-  const showBar = task.type !== 'project' && task.type !== 'sub';
+  const showBar = task.type !== 'project' && (task.type === 'task' || task.color != null);
+
+  const onLaneDragOver = (e: React.DragEvent) => {
+    if (task.type !== 'project' && e.dataTransfer.types.includes('application/x-general-item')) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    }
+  };
+
+  const onLaneDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    const raw = e.dataTransfer.getData('application/x-general-item');
+    if (!raw || task.type === 'project') return;
+    e.preventDefault();
+    e.stopPropagation();
+    const item = JSON.parse(raw) as GeneralItem;
+    const dayIdx = Math.max(0, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / dayWidth));
+    onUpdate({ start: addDays(rangeStart, dayIdx), durationDays: 1, color: item.color });
+  };
 
   return (
     <div className={rowClass}>
@@ -87,7 +104,7 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
           ✕
         </button>
       </div>
-      <div className="gantt-lane">
+      <div className="gantt-lane" onDragOver={onLaneDragOver} onDrop={onLaneDrop}>
         {showBar && (
         <div
           className={barClass}
