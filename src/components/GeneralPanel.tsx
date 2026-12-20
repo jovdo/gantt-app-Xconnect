@@ -22,6 +22,7 @@ export default function GeneralPanel({ items, onAdd }: Props) {
       <div className="general-header">
         <h2>Algemeen</h2>
       </div>
+      <div className="general-body">
       <div className="general-sub">
         <div className="general-sub-header">
           <button className="btn" onClick={() => setOpen(true)}>
@@ -46,6 +47,7 @@ export default function GeneralPanel({ items, onAdd }: Props) {
           ))}
           {items.length === 0 && <span className="general-empty">Nog geen namen toegevoegd</span>}
         </div>
+      </div>
       </div>
 
       {open && (
