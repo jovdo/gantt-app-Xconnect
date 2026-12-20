@@ -17,6 +17,16 @@ function seedTasks(): Task[] {
 export default function App() {
   const [tasks, setTasks] = useState<Task[]>(seedTasks);
   const [modalOpen, setModalOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+
+  const toggleCollapsed = (id: string) => {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const addProject = (input: NewProjectInput) => {
     const today = todayISO();
@@ -109,7 +119,13 @@ export default function App() {
           + Project aanmaken
         </button>
       </header>
-      <GanttChart tasks={tasks} onUpdateTask={updateTask} onRemoveTask={removeTask} />
+      <GanttChart
+        tasks={tasks}
+        collapsed={collapsed}
+        onToggleCollapsed={toggleCollapsed}
+        onUpdateTask={updateTask}
+        onRemoveTask={removeTask}
+      />
       {modalOpen && (
         <NewProjectModal
           onClose={() => setModalOpen(false)}
