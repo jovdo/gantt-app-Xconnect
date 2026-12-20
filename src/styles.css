@@ -143,6 +143,10 @@ body {
 .gantt-body {
   display: flex;
   flex-direction: column;
+  background-image:
+    repeating-linear-gradient(to right, transparent 0 279px, #cbd5e1 279px 280px),
+    repeating-linear-gradient(to right, transparent 0 39px, #e2e8f0 39px 40px);
+  background-position-x: var(--name-col-width, 200px);
 }
 
 .gantt-row {
@@ -191,6 +195,9 @@ body {
   position: relative;
   flex: 1;
   min-width: 0;
+  background-image:
+    repeating-linear-gradient(to right, transparent 0 279px, #cbd5e1 279px 280px),
+    repeating-linear-gradient(to right, transparent 0 39px, #e2e8f0 39px 40px);
 }
 
 .gantt-bar {
