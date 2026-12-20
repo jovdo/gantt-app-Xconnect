@@ -5,8 +5,8 @@ import TaskRow from './TaskRow';
 
 export const DAY_WIDTH = 40;
 const PADDING_DAYS = 3;
-/** Minimale zichtbare periode (~10 jaar), zodat je praktisch eindeloos vooruit kunt plannen */
-const MIN_DAYS = 3650;
+/** Minimale zichtbare periode (1 jaar), zodat je eindeloos vooruit kunt plannen */
+const MIN_DAYS = 365;
 
 interface Props {
   tasks: Task[];
