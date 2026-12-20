@@ -40,52 +40,76 @@ export default function App() {
     };
     const subs: Task[] = [];
     const tekenwerkCount = Math.min(100, input.tekenwerk ?? 0);
-    for (let i = 0; i < tekenwerkCount; i++) {
-      const twId = `${projectId}-tw-${i}`;
+    if (tekenwerkCount > 0) {
+      const groupId = `${projectId}-tw`;
       subs.push({
-        id: twId,
-        name: `RK${i + 1}`,
+        id: groupId,
+        name: 'Tekenwerk',
         start: today,
         durationDays: 3,
         type: 'sub',
         parentId: projectId,
         level: 1,
       });
-      ['Ontwerp', 'Productie', 'Revisie'].forEach((childName, j) => {
+      for (let i = 0; i < tekenwerkCount; i++) {
+        const rkId = `${groupId}-rk-${i}`;
         subs.push({
-          id: `${twId}-c-${j}`,
-          name: childName,
+          id: rkId,
+          name: `RK${i + 1}`,
           start: today,
-          durationDays: 1,
+          durationDays: 3,
           type: 'sub',
-          parentId: twId,
+          parentId: groupId,
           level: 2,
         });
-      });
+        ['Ontwerp', 'Productie', 'Revisie'].forEach((childName, j) => {
+          subs.push({
+            id: `${rkId}-c-${j}`,
+            name: childName,
+            start: today,
+            durationDays: 1,
+            type: 'sub',
+            parentId: rkId,
+            level: 3,
+          });
+        });
+      }
     }
     const kastenbouwCount = Math.min(100, input.kastenbouw ?? 0);
-    for (let i = 0; i < kastenbouwCount; i++) {
-      const kbId = `${projectId}-kb-${i}`;
+    if (kastenbouwCount > 0) {
+      const groupId = `${projectId}-kb`;
       subs.push({
-        id: kbId,
-        name: `RK${i + 1}`,
+        id: groupId,
+        name: 'Kastenbouw',
         start: addDays(today, 3),
         durationDays: 4,
         type: 'sub',
         parentId: projectId,
         level: 1,
       });
-      ['Bestellen', 'Productie', 'Levering'].forEach((childName, j) => {
+      for (let i = 0; i < kastenbouwCount; i++) {
+        const rkId = `${groupId}-rk-${i}`;
         subs.push({
-          id: `${kbId}-c-${j}`,
-          name: childName,
+          id: rkId,
+          name: `RK${i + 1}`,
           start: addDays(today, 3),
-          durationDays: 2,
+          durationDays: 4,
           type: 'sub',
-          parentId: kbId,
+          parentId: groupId,
           level: 2,
         });
-      });
+        ['Bestellen', 'Productie', 'Levering'].forEach((childName, j) => {
+          subs.push({
+            id: `${rkId}-c-${j}`,
+            name: childName,
+            start: addDays(today, 3),
+            durationDays: 2,
+            type: 'sub',
+            parentId: rkId,
+            level: 3,
+          });
+        });
+      }
     }
     setTasks((prev) => [...prev, project, ...subs]);
   };
