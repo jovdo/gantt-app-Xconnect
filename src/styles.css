@@ -94,9 +94,34 @@ body {
   padding: 8px 12px;
   font-weight: 600;
   border-right: 1px solid #e2e8f0;
+  display: flex;
+  align-items: flex-end;
 }
 
 .gantt-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.gantt-months {
+  position: relative;
+  height: 18px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.gantt-month {
+  position: absolute;
+  top: 2px;
+  font-size: 0.65rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 1px solid #e2e8f0;
+  padding-left: 4px;
+}
+
+.gantt-days {
   display: flex;
 }
 

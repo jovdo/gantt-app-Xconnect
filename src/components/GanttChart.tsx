@@ -5,6 +5,8 @@ import TaskRow from './TaskRow';
 
 export const DAY_WIDTH = 40;
 const PADDING_DAYS = 3;
+/** Minimale zichtbare periode (~10 jaar), zodat je praktisch eindeloos vooruit kunt plannen */
+const MIN_DAYS = 3650;
 
 interface Props {
   tasks: Task[];
@@ -30,12 +32,43 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
       : addDays(min, 13);
     min = addDays(min, -PADDING_DAYS);
     max = addDays(max, PADDING_DAYS);
-    return { start: min, dayCount: diffDays(min, max) + 1 };
+    return { start: min, dayCount: Math.max(diffDays(min, max) + 1, MIN_DAYS) };
   }, [tasks]);
 
   const days = useMemo(() => {
     return Array.from({ length: dayCount }, (_, i) => addDays(start, i));
   }, [start, dayCount]);
+
+  const months = useMemo(() => {
+    const result: { key: string; label: string; left: number; width: number }[] = [];
+    let curKey = '';
+    let curStart = 0;
+    days.forEach((d, i) => {
+      const dt = parseISODate(d);
+      const key = `${dt.getFullYear()}-${dt.getMonth()}`;
+      if (key !== curKey) {
+        if (curKey) {
+          result.push({
+            key: curKey,
+            label: parseISODate(days[curStart]).toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' }),
+            left: curStart * DAY_WIDTH,
+            width: (i - curStart) * DAY_WIDTH,
+          });
+        }
+        curKey = key;
+        curStart = i;
+      }
+    });
+    if (curKey) {
+      result.push({
+        key: curKey,
+        label: parseISODate(days[curStart]).toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' }),
+        left: curStart * DAY_WIDTH,
+        width: (days.length - curStart) * DAY_WIDTH,
+      });
+    }
+    return result;
+  }, [days]);
 
   const todayIdx = diffDays(start, new Date().toISOString().slice(0, 10));
 
@@ -70,6 +103,18 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
         <div className="gantt-header" style={{ width: nameColWidth + dayCount * DAY_WIDTH }}>
           <div className="gantt-corner">Taak</div>
           <div className="gantt-timeline">
+            <div className="gantt-months">
+              {months.map((m) => (
+                <span
+                  key={m.key}
+                  className="gantt-month"
+                  style={{ left: m.left, width: m.width }}
+                >
+                  {m.label}
+                </span>
+              ))}
+            </div>
+            <div className="gantt-days">
             {days.map((d) => {
               const dt = parseISODate(d);
               const isMonday = dt.getDay() === 1;
@@ -84,6 +129,7 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
                 </div>
               );
             })}
+            </div>
           </div>
         </div>
 
