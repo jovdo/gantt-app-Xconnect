@@ -98,7 +98,7 @@ export default function App() {
           parentId: groupId,
           level: 2,
         });
-        ['Bestellen', 'Productie', 'Levering'].forEach((childName, j) => {
+        ['Bestellen', 'Productie', 'Levering', 'Testen'].forEach((childName, j) => {
           subs.push({
             id: `${rkId}-c-${j}`,
             name: childName,
