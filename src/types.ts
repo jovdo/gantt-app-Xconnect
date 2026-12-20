@@ -11,6 +11,12 @@ export interface Task {
   quantity?: number;
 }
 
+export interface GeneralItem {
+  id: string;
+  name: string;
+  color: string;
+}
+
 export interface NewProjectInput {
   name: string;
   /** aantal tekenwerk-subregels, alleen als het vinkje aan staat */

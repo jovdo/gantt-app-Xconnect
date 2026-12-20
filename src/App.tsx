@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { NewProjectInput, Task } from './types';
+import { GeneralItem, NewProjectInput, Task } from './types';
 import { addDays, todayISO } from './dateUtils';
 import GanttChart from './components/GanttChart';
 import NewProjectModal from './components/NewProjectModal';
+import GeneralPanel from './components/GeneralPanel';
 
 function seedTasks(): Task[] {
   const today = todayISO();
@@ -18,6 +19,15 @@ export default function App() {
   const [tasks, setTasks] = useState<Task[]>(seedTasks);
   const [modalOpen, setModalOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [generalItems, setGeneralItems] = useState<GeneralItem[]>([]);
+
+  const addGeneralItem = (name: string) => {
+    const hue = Math.round((generalItems.length * 137.5) % 360);
+    setGeneralItems((prev) => [
+      ...prev,
+      { id: `g${Date.now()}`, name, color: `hsl(${hue}, 70%, 55%)` },
+    ]);
+  };
 
   const toggleCollapsed = (id: string) => {
     setCollapsed((prev) => {
@@ -156,6 +166,7 @@ export default function App() {
         onUpdateTask={updateTask}
         onRemoveTask={removeTask}
       />
+      <GeneralPanel items={generalItems} onAdd={addGeneralItem} />
       {modalOpen && (
         <NewProjectModal
           onClose={() => setModalOpen(false)}
