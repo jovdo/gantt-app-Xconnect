@@ -6,13 +6,16 @@ interface Props {
   task: Task;
   rangeStart: string;
   dayWidth: number;
+  hasChildren: boolean;
+  isCollapsed: boolean;
+  onToggleCollapsed: () => void;
   onUpdate: (patch: Partial<Omit<Task, 'id'>>) => void;
   onRemove: () => void;
 }
 
 type DragMode = 'move' | 'resize';
 
-export default function TaskRow({ task, rangeStart, dayWidth, onUpdate, onRemove }: Props) {
+export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCollapsed, onToggleCollapsed, onUpdate, onRemove }: Props) {
   const dragState = useRef<{ mode: DragMode; startX: number; origStart: string; origDuration: number } | null>(null);
 
   const offsetDays = diffDays(rangeStart, task.start);
@@ -57,6 +60,16 @@ export default function TaskRow({ task, rangeStart, dayWidth, onUpdate, onRemove
   return (
     <div className={rowClass}>
       <div className="gantt-task-name">
+        {hasChildren && (
+          <button
+            className="gantt-toggle"
+            onClick={onToggleCollapsed}
+            aria-label={isCollapsed ? 'Uitklappen' : 'Inklappen'}
+            title={isCollapsed ? 'Uitklappen' : 'Inklappen'}
+          >
+            {isCollapsed ? '▸' : '▾'}
+          </button>
+        )}
         <input
           value={task.name}
           onChange={(e) => onUpdate({ name: e.target.value })}

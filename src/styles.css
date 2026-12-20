@@ -263,6 +263,21 @@ body {
   background: #a78bfa;
 }
 
+.gantt-toggle {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.7rem;
+  color: #64748b;
+  padding: 2px 4px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.gantt-toggle:hover {
+  color: #0f172a;
+}
+
 .gantt-qty {
   font-size: 0.7rem;
   font-weight: 600;

@@ -8,11 +8,13 @@ const PADDING_DAYS = 3;
 
 interface Props {
   tasks: Task[];
+  collapsed: Set<string>;
+  onToggleCollapsed: (id: string) => void;
   onUpdateTask: (id: string, patch: Partial<Omit<Task, 'id'>>) => void;
   onRemoveTask: (id: string) => void;
 }
 
-export default function GanttChart({ tasks, onUpdateTask, onRemoveTask }: Props) {
+export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpdateTask, onRemoveTask }: Props) {
   const { start, dayCount } = useMemo(() => {
     let min = tasks.length
       ? tasks.reduce((acc, t) => (t.start < acc ? t.start : acc), tasks[0].start)
@@ -44,6 +46,24 @@ export default function GanttChart({ tasks, onUpdateTask, onRemoveTask }: Props)
     return Math.max(160, Math.ceil(maxLen * 8) + 100);
   }, [tasks]);
 
+  const visibleTasks = useMemo(() => {
+    const byId = new Map(tasks.map((t) => [t.id, t]));
+    return tasks.filter((t) => {
+      let p = t.parentId ? byId.get(t.parentId) : undefined;
+      while (p) {
+        if (collapsed.has(p.id)) return false;
+        p = p.parentId ? byId.get(p.parentId) : undefined;
+      }
+      return true;
+    });
+  }, [tasks, collapsed]);
+
+  const childIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const t of tasks) if (t.parentId) set.add(t.parentId);
+    return set;
+  }, [tasks]);
+
   return (
     <div className="gantt" style={{ '--name-col-width': `${nameColWidth}px` } as React.CSSProperties}>
       <div className="gantt-scroll">
@@ -68,12 +88,15 @@ export default function GanttChart({ tasks, onUpdateTask, onRemoveTask }: Props)
         </div>
 
         <div className="gantt-body">
-          {tasks.map((task) => (
+          {visibleTasks.map((task) => (
             <TaskRow
               key={task.id}
               task={task}
               rangeStart={start}
               dayWidth={DAY_WIDTH}
+              hasChildren={childIds.has(task.id)}
+              isCollapsed={collapsed.has(task.id)}
+              onToggleCollapsed={() => onToggleCollapsed(task.id)}
               onUpdate={(patch) => onUpdateTask(task.id, patch)}
               onRemove={() => onRemoveTask(task.id)}
             />
