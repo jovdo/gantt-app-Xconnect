@@ -6,6 +6,8 @@ export interface Task {
   durationDays: number;
   type?: 'task' | 'project' | 'sub';
   parentId?: string;
+  /** 0 = losstaand/project, 1 = subregel, 2 = sub-subregel */
+  level?: number;
   quantity?: number;
 }
 

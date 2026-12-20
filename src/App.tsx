@@ -31,13 +31,26 @@ export default function App() {
     const subs: Task[] = [];
     const tekenwerkCount = Math.min(100, input.tekenwerk ?? 0);
     for (let i = 0; i < tekenwerkCount; i++) {
+      const twId = `${projectId}-tw-${i}`;
       subs.push({
-        id: `${projectId}-tw-${i}`,
+        id: twId,
         name: `Tekenwerk ${i + 1}`,
         start: today,
         durationDays: 3,
         type: 'sub',
         parentId: projectId,
+        level: 1,
+      });
+      ['Ontwerp', 'Productie', 'Revisie'].forEach((childName, j) => {
+        subs.push({
+          id: `${twId}-c-${j}`,
+          name: childName,
+          start: today,
+          durationDays: 1,
+          type: 'sub',
+          parentId: twId,
+          level: 2,
+        });
       });
     }
     const kastenbouwCount = Math.min(100, input.kastenbouw ?? 0);
@@ -49,6 +62,7 @@ export default function App() {
         durationDays: 4,
         type: 'sub',
         parentId: projectId,
+        level: 1,
       });
     }
     setTasks((prev) => [...prev, project, ...subs]);
@@ -59,7 +73,20 @@ export default function App() {
   };
 
   const removeTask = (id: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id && t.parentId !== id));
+    setTasks((prev) => {
+      const toRemove = new Set<string>([id]);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const t of prev) {
+          if (t.parentId && toRemove.has(t.parentId) && !toRemove.has(t.id)) {
+            toRemove.add(t.id);
+            changed = true;
+          }
+        }
+      }
+      return prev.filter((t) => !toRemove.has(t.id));
+    });
   };
 
   return (

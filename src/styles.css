@@ -242,6 +242,10 @@ body {
   padding-left: 28px;
 }
 
+.gantt-row--deep .gantt-task-name {
+  padding-left: 56px;
+}
+
 .gantt-row--sub .gantt-task-name input {
   font-weight: 400;
   color: #475569;
@@ -253,6 +257,10 @@ body {
 
 .gantt-bar--sub {
   background: #38bdf8;
+}
+
+.gantt-bar--deep {
+  background: #a78bfa;
 }
 
 .gantt-qty {
