@@ -38,7 +38,9 @@ export default function GanttChart({ tasks, onUpdateTask, onRemoveTask }: Props)
   const todayIdx = diffDays(start, new Date().toISOString().slice(0, 10));
 
   const nameColWidth = useMemo(() => {
-    const maxLen = tasks.reduce((m, t) => Math.max(m, t.name.length), 'Taak'.length);
+    const projects = tasks.filter((t) => t.type === 'project');
+    const names = projects.length > 0 ? projects : tasks;
+    const maxLen = names.reduce((m, t) => Math.max(m, t.name.length), 'Taak'.length);
     return Math.min(360, Math.max(160, Math.ceil(maxLen * 8) + 100));
   }, [tasks]);
 
