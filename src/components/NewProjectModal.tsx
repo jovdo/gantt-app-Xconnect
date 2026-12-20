@@ -8,7 +8,6 @@ interface Props {
 
 export default function NewProjectModal({ onClose, onSubmit }: Props) {
   const [name, setName] = useState('');
-  const [cabinets, setCabinets] = useState(1);
   const [tekenwerk, setTekenwerk] = useState(false);
   const [tekenwerkQty, setTekenwerkQty] = useState(1);
   const [kastenbouw, setKastenbouw] = useState(false);
@@ -20,7 +19,6 @@ export default function NewProjectModal({ onClose, onSubmit }: Props) {
     if (!canSubmit) return;
     onSubmit({
       name: name.trim(),
-      cabinets: Math.max(1, cabinets),
       tekenwerk: tekenwerk ? Math.max(1, tekenwerkQty) : undefined,
       kastenbouw: kastenbouw ? Math.max(1, kastenbouwQty) : undefined,
     });
@@ -38,16 +36,6 @@ export default function NewProjectModal({ onClose, onSubmit }: Props) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="bijv. Project Alpha"
-          />
-        </label>
-
-        <label className="modal-field">
-          <span>Aantal regelkasten</span>
-          <input
-            type="number"
-            min={1}
-            value={cabinets}
-            onChange={(e) => setCabinets(Number(e.target.value))}
           />
         </label>
 
