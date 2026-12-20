@@ -89,7 +89,7 @@ body {
 }
 
 .gantt-corner {
-  width: 200px;
+  width: var(--name-col-width, 200px);
   flex-shrink: 0;
   padding: 8px 12px;
   font-weight: 600;
@@ -131,7 +131,7 @@ body {
 }
 
 .gantt-task-name {
-  width: 200px;
+  width: var(--name-col-width, 200px);
   flex-shrink: 0;
   display: flex;
   align-items: center;
