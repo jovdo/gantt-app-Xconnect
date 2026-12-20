@@ -55,14 +55,26 @@ export default function App() {
     }
     const kastenbouwCount = Math.min(100, input.kastenbouw ?? 0);
     for (let i = 0; i < kastenbouwCount; i++) {
+      const kbId = `${projectId}-kb-${i}`;
       subs.push({
-        id: `${projectId}-kb-${i}`,
+        id: kbId,
         name: `Kastenbouw ${i + 1}`,
         start: addDays(today, 3),
         durationDays: 4,
         type: 'sub',
         parentId: projectId,
         level: 1,
+      });
+      ['Bestellen', 'Productie', 'Levering'].forEach((childName, j) => {
+        subs.push({
+          id: `${kbId}-c-${j}`,
+          name: childName,
+          start: addDays(today, 3),
+          durationDays: 2,
+          type: 'sub',
+          parentId: kbId,
+          level: 2,
+        });
       });
     }
     setTasks((prev) => [...prev, project, ...subs]);
