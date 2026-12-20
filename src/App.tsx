@@ -112,7 +112,12 @@ export default function App() {
       }
     }
     setTasks((prev) => [...prev, project, ...subs]);
-    setCollapsed((prev) => new Set(prev).add(projectId));
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      next.add(projectId);
+      for (const s of subs) next.add(s.id);
+      return next;
+    });
   };
 
   const updateTask = (id: string, patch: Partial<Omit<Task, 'id'>>) => {
