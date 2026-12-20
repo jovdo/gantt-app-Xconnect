@@ -146,6 +146,8 @@ body {
   background-image:
     repeating-linear-gradient(to right, transparent 0 279px, #cbd5e1 279px 280px),
     repeating-linear-gradient(to right, transparent 0 39px, #e2e8f0 39px 40px);
+  background-repeat: no-repeat;
+  background-size: calc(100% - var(--name-col-width, 200px)) 100%;
   background-position-x: var(--name-col-width, 200px);
 }
 
