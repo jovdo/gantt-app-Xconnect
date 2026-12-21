@@ -144,6 +144,15 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
     return visibleTasks[idx];
   };
 
+  const getRowSnapY = (clientY: number): number | null => {
+    const el = bodyRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const idx = Math.floor((clientY - rect.top) / ROW_HEIGHT);
+    if (idx < 0 || idx >= visibleTasks.length) return null;
+    return rect.top + idx * ROW_HEIGHT + 8;
+  };
+
   return (
     <div className="gantt" style={{ '--name-col-width': `${nameColWidth}px` } as React.CSSProperties}>
       <div className="gantt-scroll">
@@ -211,6 +220,7 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
               onToggleCollapsed={() => onToggleCollapsed(task.id)}
               onBarContextMenu={onBarContextMenu}
               getRowAtClientY={getRowAtClientY}
+              getRowSnapY={getRowSnapY}
               onMoveBlockToRow={onMoveBlockToRow}
               onAddBlock={onAddBlock}
               onUpdateBlock={onUpdateBlock}
