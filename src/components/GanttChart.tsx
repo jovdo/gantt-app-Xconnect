@@ -14,9 +14,10 @@ interface Props {
   onToggleCollapsed: (id: string) => void;
   onUpdateTask: (id: string, patch: Partial<Omit<Task, 'id'>>) => void;
   onRemoveTask: (id: string) => void;
+  onBarContextMenu: (x: number, y: number, taskId: string) => void;
 }
 
-export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpdateTask, onRemoveTask }: Props) {
+export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpdateTask, onRemoveTask, onBarContextMenu }: Props) {
   const { start, dayCount } = useMemo(() => {
     let min = tasks.length
       ? tasks.reduce((acc, t) => (t.start < acc ? t.start : acc), tasks[0].start)
@@ -143,6 +144,7 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
               hasChildren={childIds.has(task.id)}
               isCollapsed={collapsed.has(task.id)}
               onToggleCollapsed={() => onToggleCollapsed(task.id)}
+              onBarContextMenu={onBarContextMenu}
               onUpdate={(patch) => onUpdateTask(task.id, patch)}
               onRemove={() => onRemoveTask(task.id)}
             />

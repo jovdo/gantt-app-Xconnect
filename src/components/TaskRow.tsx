@@ -9,13 +9,14 @@ interface Props {
   hasChildren: boolean;
   isCollapsed: boolean;
   onToggleCollapsed: () => void;
+  onBarContextMenu: (x: number, y: number, taskId: string) => void;
   onUpdate: (patch: Partial<Omit<Task, 'id'>>) => void;
   onRemove: () => void;
 }
 
 type DragMode = 'move' | 'resize';
 
-export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCollapsed, onToggleCollapsed, onUpdate, onRemove }: Props) {
+export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, onUpdate, onRemove }: Props) {
   const dragState = useRef<{ mode: DragMode; startX: number; origStart: string; origDuration: number } | null>(null);
 
   const offsetDays = diffDays(rangeStart, task.start);
@@ -112,7 +113,12 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
           onPointerDown={onPointerDown('move')}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          title={`${task.name} — versleep om te verplaatsen`}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onBarContextMenu(e.clientX, e.clientY, task.id);
+          }}
+          title={`${task.name} — versleep om te verplaatsen, rechtermuisklik voor opties`}
         >
           <span className="gantt-bar-label">{task.name}</span>
           <div
