@@ -10,6 +10,16 @@ export default function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [generalItems, setGeneralItems] = useState<GeneralItem[]>([]);
+  const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; taskId: string } | null>(null);
+
+  const deleteTimeBlock = (id: string) => {
+    setTasks((prev) => {
+      const task = prev.find((t) => t.id === id);
+      if (!task) return prev;
+      if (task.type === 'task') return prev.filter((t) => t.id !== id && t.parentId !== id);
+      return prev.map((t) => (t.id === id ? { ...t, color: undefined } : t));
+    });
+  };
 
   const addGeneralItem = (name: string) => {
     const hue = Math.round((generalItems.length * 137.5) % 360);
@@ -155,8 +165,31 @@ export default function App() {
         onToggleCollapsed={toggleCollapsed}
         onUpdateTask={updateTask}
         onRemoveTask={removeTask}
+        onBarContextMenu={(x, y, taskId) => setCtxMenu({ x, y, taskId })}
       />
       <GeneralPanel items={generalItems} onAdd={addGeneralItem} />
+      {ctxMenu && (
+        <div
+          className="ctx-overlay"
+          onClick={() => setCtxMenu(null)}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            setCtxMenu(null);
+          }}
+        >
+          <div className="ctx-menu" style={{ left: ctxMenu.x, top: ctxMenu.y }}>
+            <button
+              className="ctx-item"
+              onClick={() => {
+                deleteTimeBlock(ctxMenu.taskId);
+                setCtxMenu(null);
+              }}
+            >
+              Verwijder tijdblok
+            </button>
+          </div>
+        </div>
+      )}
       {modalOpen && (
         <NewProjectModal
           onClose={() => setModalOpen(false)}
