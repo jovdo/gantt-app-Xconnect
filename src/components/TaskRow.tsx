@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { GeneralItem, Task } from '../types';
+import { GeneralItem, Task, TimeBlock } from '../types';
 import { addDays, diffDays, formatShort } from '../dateUtils';
 
 interface Props {
@@ -9,20 +9,30 @@ interface Props {
   hasChildren: boolean;
   isCollapsed: boolean;
   onToggleCollapsed: () => void;
-  onBarContextMenu: (x: number, y: number, taskId: string) => void;
+  onBarContextMenu: (x: number, y: number, taskId: string, blockId: string) => void;
   nameColWidth: number;
   onNameColResize: (width: number) => void;
   onNameColReset: () => void;
   getRowAtClientY: (clientY: number) => Task | null;
-  onMoveBarToRow: (taskId: string, targetRowId: string) => void;
-  onUpdate: (patch: Partial<Omit<Task, 'id'>>) => void;
+  onMoveBlockToRow: (taskId: string, blockId: string, targetRowId: string) => void;
+  onAddBlock: (taskId: string, block: Omit<TimeBlock, 'id'>) => void;
+  onUpdateBlock: (taskId: string, blockId: string, patch: Partial<Omit<TimeBlock, 'id'>>) => void;
+  onUpdate: (patch: Partial<Omit<Task, 'id' | 'blocks'>>) => void;
   onRemove: () => void;
 }
 
 type DragMode = 'move' | 'resize';
 
-export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, nameColWidth, onNameColResize, onNameColReset, getRowAtClientY, onMoveBarToRow, onUpdate, onRemove }: Props) {
-  const dragState = useRef<{ mode: DragMode; startX: number; origStart: string; origDuration: number } | null>(null);
+interface DragState {
+  mode: DragMode;
+  blockId: string;
+  startX: number;
+  origStart: string;
+  origDuration: number;
+}
+
+export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, nameColWidth, onNameColResize, onNameColReset, getRowAtClientY, onMoveBlockToRow, onAddBlock, onUpdateBlock, onUpdate, onRemove }: Props) {
+  const dragState = useRef<DragState | null>(null);
   const resizeState = useRef<{ startX: number; startWidth: number } | null>(null);
 
   const onResizeDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -41,14 +51,10 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
     e.currentTarget.releasePointerCapture(e.pointerId);
   };
 
-  const offsetDays = diffDays(rangeStart, task.start);
-  const left = offsetDays * dayWidth;
-  const width = task.durationDays * dayWidth;
-
-  const onPointerDown = (mode: DragMode) => (e: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerDown = (mode: DragMode, block: TimeBlock) => (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    dragState.current = { mode, startX: e.clientX, origStart: task.start, origDuration: task.durationDays };
+    dragState.current = { mode, blockId: block.id, startX: e.clientX, origStart: block.start, origDuration: block.durationDays };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
@@ -57,18 +63,18 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
     if (!state) return;
     const deltaDays = Math.round((e.clientX - state.startX) / dayWidth);
     if (state.mode === 'move') {
-      onUpdate({ start: addDays(state.origStart, deltaDays) });
+      onUpdateBlock(task.id, state.blockId, { start: addDays(state.origStart, deltaDays) });
     } else {
-      onUpdate({ durationDays: Math.max(1, state.origDuration + deltaDays) });
+      onUpdateBlock(task.id, state.blockId, { durationDays: Math.max(1, state.origDuration + deltaDays) });
     }
   };
 
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const state = dragState.current;
-    if (state?.mode === 'move' && task.color != null) {
+    if (state?.mode === 'move') {
       const target = getRowAtClientY(e.clientY);
       if (target && target.id !== task.id && target.type !== 'project') {
-        onMoveBarToRow(task.id, target.id);
+        onMoveBlockToRow(task.id, state.blockId, target.id);
       }
     }
     dragState.current = null;
@@ -89,7 +95,15 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
     : task.type === 'sub' ? 'gantt-bar gantt-bar--sub'
     : 'gantt-bar';
 
-  const showBar = task.type !== 'project' && (task.type === 'task' || task.color != null);
+  const blockRange = task.blocks.length
+    ? {
+        first: task.blocks.reduce((a, b) => (b.start < a ? b.start : a), task.blocks[0].start),
+        last: task.blocks.reduce((a, b) => {
+          const end = addDays(b.start, b.durationDays - 1);
+          return end > a ? end : a;
+        }, addDays(task.blocks[0].start, task.blocks[0].durationDays - 1)),
+      }
+    : null;
 
   const onLaneDragOver = (e: React.DragEvent) => {
     if (task.type !== 'project' && e.dataTransfer.types.includes('application/x-general-item')) {
@@ -105,7 +119,13 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
     e.stopPropagation();
     const item = JSON.parse(raw) as GeneralItem;
     const dayIdx = Math.max(0, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / dayWidth));
-    onUpdate({ start: addDays(rangeStart, dayIdx), durationDays: 1, color: item.color, icon: item.icon });
+    onAddBlock(task.id, {
+      start: addDays(rangeStart, dayIdx),
+      durationDays: 1,
+      color: item.color,
+      icon: item.icon,
+      label: item.icon ? undefined : item.name,
+    });
   };
 
   return (
@@ -127,9 +147,11 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
           aria-label="Naam"
         />
         {task.quantity != null && <span className="gantt-qty">×{task.quantity}</span>}
-        <span className="gantt-task-dates">
-          {formatShort(task.start)} – {formatShort(addDays(task.start, task.durationDays - 1))}
-        </span>
+        {blockRange && (
+          <span className="gantt-task-dates">
+            {formatShort(blockRange.first)} – {formatShort(blockRange.last)}
+          </span>
+        )}
         <button className="btn btn--small" onClick={onRemove} title="Verwijderen">
           ✕
         </button>
@@ -143,28 +165,34 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
         />
       </div>
       <div className="gantt-lane" onDragOver={onLaneDragOver} onDrop={onLaneDrop}>
-        {showBar && (
-        <div
-          className={barClass}
-          style={{ left, width, background: task.color }}
-          onPointerDown={onPointerDown('move')}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onContextMenu={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            onBarContextMenu(e.clientX, e.clientY, task.id);
-          }}
-          title={`${task.name} — versleep om te verplaatsen, rechtermuisklik voor opties`}
-        >
-          <span className="gantt-bar-label">{task.icon ? `${task.icon} ` : ''}{task.name}</span>
-          <div
-            className="gantt-bar-resize"
-            onPointerDown={onPointerDown('resize')}
-            title="Sleep om de duur aan te passen"
-          />
-        </div>
-        )}
+        {task.blocks.map((block) => {
+          const left = diffDays(rangeStart, block.start) * dayWidth;
+          const width = block.durationDays * dayWidth;
+          const label = [block.icon, block.label].filter(Boolean).join(' ');
+          return (
+            <div
+              key={block.id}
+              className={barClass}
+              style={{ left, width, background: block.color }}
+              onPointerDown={onPointerDown('move', block)}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onBarContextMenu(e.clientX, e.clientY, task.id, block.id);
+              }}
+              title={`${label || task.name} — versleep om te verplaatsen, rechtermuisklik voor opties`}
+            >
+              <span className="gantt-bar-label">{label}</span>
+              <div
+                className="gantt-bar-resize"
+                onPointerDown={onPointerDown('resize', block)}
+                title="Sleep om de duur aan te passen"
+              />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

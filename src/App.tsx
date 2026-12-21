@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { GeneralItem, NewProjectInput, Task } from './types';
-import { addDays, todayISO } from './dateUtils';
+import { GeneralItem, NewProjectInput, Task, TimeBlock } from './types';
 import GanttChart from './components/GanttChart';
 import NewProjectModal from './components/NewProjectModal';
 import GeneralPanel from './components/GeneralPanel';
@@ -14,15 +13,12 @@ export default function App() {
     { id: 'icon-testen-rk', name: 'Testen RK', icon: '🧭', color: 'hsl(150, 70%, 45%)' },
     { id: 'icon-leveren-rk', name: 'Leveren RK', icon: '🚚', color: 'hsl(215, 80%, 55%)' },
   ]);
-  const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; taskId: string } | null>(null);
+  const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; taskId: string; blockId: string } | null>(null);
 
-  const deleteTimeBlock = (id: string) => {
-    setTasks((prev) => {
-      const task = prev.find((t) => t.id === id);
-      if (!task) return prev;
-      if (task.type === 'task') return prev.filter((t) => t.id !== id && t.parentId !== id);
-      return prev.map((t) => (t.id === id ? { ...t, color: undefined } : t));
-    });
+  const removeBlock = (taskId: string, blockId: string) => {
+    setTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, blocks: t.blocks.filter((b) => b.id !== blockId) } : t))
+    );
   };
 
   const addGeneralItem = (name: string) => {
@@ -43,14 +39,12 @@ export default function App() {
   };
 
   const addProject = (input: NewProjectInput) => {
-    const today = todayISO();
     const projectId = `p${Date.now()}`;
     const project: Task = {
       id: projectId,
       name: input.name,
-      start: today,
-      durationDays: 7,
       type: 'project',
+      blocks: [],
     };
     const subs: Task[] = [];
     const tekenwerkCount = Math.min(100, input.tekenwerk ?? 0);
@@ -59,32 +53,29 @@ export default function App() {
       subs.push({
         id: groupId,
         name: 'Tekenwerk',
-        start: today,
-        durationDays: 3,
         type: 'sub',
         parentId: projectId,
         level: 1,
+        blocks: [],
       });
       for (let i = 0; i < tekenwerkCount; i++) {
         const rkId = `${groupId}-rk-${i}`;
         subs.push({
           id: rkId,
           name: `RK${i + 1}`,
-          start: today,
-          durationDays: 3,
           type: 'sub',
           parentId: groupId,
           level: 2,
+          blocks: [],
         });
-        ['Ontwerp', 'Productie', 'Revisie'].forEach((childName, j) => {
+        ['Ontwerp', 'Productie', 'Revisie'].forEach((childName) => {
           subs.push({
-            id: `${rkId}-c-${j}`,
+            id: `${rkId}-c-${childName}`,
             name: childName,
-            start: today,
-            durationDays: 1,
             type: 'sub',
             parentId: rkId,
             level: 3,
+            blocks: [],
           });
         });
       }
@@ -95,32 +86,29 @@ export default function App() {
       subs.push({
         id: groupId,
         name: 'Kastenbouw',
-        start: addDays(today, 3),
-        durationDays: 4,
         type: 'sub',
         parentId: projectId,
         level: 1,
+        blocks: [],
       });
       for (let i = 0; i < kastenbouwCount; i++) {
         const rkId = `${groupId}-rk-${i}`;
         subs.push({
           id: rkId,
           name: `RK${i + 1}`,
-          start: addDays(today, 3),
-          durationDays: 4,
           type: 'sub',
           parentId: groupId,
           level: 2,
+          blocks: [],
         });
-        ['Bestellen', 'Productie', 'Testen', 'Levering'].forEach((childName, j) => {
+        ['Bestellen', 'Productie', 'Testen', 'Levering'].forEach((childName) => {
           subs.push({
-            id: `${rkId}-c-${j}`,
+            id: `${rkId}-c-${childName}`,
             name: childName,
-            start: addDays(today, 3),
-            durationDays: 2,
             type: 'sub',
             parentId: rkId,
             level: 3,
+            blocks: [],
           });
         });
       }
@@ -134,28 +122,45 @@ export default function App() {
     });
   };
 
-  const moveBarToRow = (taskId: string, targetRowId: string) => {
+  const addBlock = (taskId: string, block: Omit<TimeBlock, 'id'>) => {
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === taskId ? { ...t, blocks: [...t.blocks, { ...block, id: `b${Date.now()}-${Math.random().toString(36).slice(2, 7)}` }] } : t
+      )
+    );
+  };
+
+  const updateBlock = (taskId: string, blockId: string, patch: Partial<Omit<TimeBlock, 'id'>>) => {
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === taskId
+          ? { ...t, blocks: t.blocks.map((b) => (b.id === blockId ? { ...b, ...patch } : b)) }
+          : t
+      )
+    );
+  };
+
+  const moveBlockToRow = (taskId: string, blockId: string, targetRowId: string) => {
     setTasks((prev) => {
-      const src = prev.find((t) => t.id === taskId);
-      const dst = prev.find((t) => t.id === targetRowId);
-      if (!src || !dst || dst.type === 'project' || src.color == null) return prev;
-      if (dst.color != null) return prev;
-      let p: Task | undefined = dst;
+      const srcTask = prev.find((t) => t.id === taskId);
+      const dstTask = prev.find((t) => t.id === targetRowId);
+      if (!srcTask || !dstTask || dstTask.type === 'project') return prev;
+      const block = srcTask.blocks.find((b) => b.id === blockId);
+      if (!block) return prev;
+      let p: Task | undefined = dstTask;
       while (p?.parentId) {
         if (p.parentId === taskId) return prev;
         p = prev.find((t) => t.id === p!.parentId);
       }
       return prev.map((t) => {
-        if (t.id === taskId) return { ...t, color: undefined, icon: undefined };
-        if (t.id === targetRowId) {
-          return { ...t, start: src.start, durationDays: src.durationDays, color: src.color, icon: src.icon };
-        }
+        if (t.id === taskId) return { ...t, blocks: t.blocks.filter((b) => b.id !== blockId) };
+        if (t.id === targetRowId) return { ...t, blocks: [...t.blocks, block] };
         return t;
       });
     });
   };
 
-  const updateTask = (id: string, patch: Partial<Omit<Task, 'id'>>) => {
+  const updateTask = (id: string, patch: Partial<Omit<Task, 'id' | 'blocks'>>) => {
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
   };
 
@@ -190,8 +195,10 @@ export default function App() {
         onToggleCollapsed={toggleCollapsed}
         onUpdateTask={updateTask}
         onRemoveTask={removeTask}
-        onBarContextMenu={(x, y, taskId) => setCtxMenu({ x, y, taskId })}
-        onMoveBarToRow={moveBarToRow}
+        onBarContextMenu={(x, y, taskId, blockId) => setCtxMenu({ x, y, taskId, blockId })}
+        onAddBlock={addBlock}
+        onUpdateBlock={updateBlock}
+        onMoveBlockToRow={moveBlockToRow}
       />
       <GeneralPanel items={generalItems} iconItems={iconItems} onAdd={addGeneralItem} />
       {ctxMenu && (
@@ -207,7 +214,7 @@ export default function App() {
             <button
               className="ctx-item"
               onClick={() => {
-                deleteTimeBlock(ctxMenu.taskId);
+                removeBlock(ctxMenu.taskId, ctxMenu.blockId);
                 setCtxMenu(null);
               }}
             >
