@@ -24,8 +24,8 @@ interface Props {
 
 type DragMode = 'move' | 'resize' | 'resize-start';
 
-/** Hoeveelheid pixels extra nodig per planningseenheid — remt horizontaal verslepen af */
-const DRAG_SENSITIVITY = 2;
+/** Hoeveelheid pixels extra nodig per planningseenheid bij het verplaatsen van een heel blok — remt verslepen af */
+const MOVE_SENSITIVITY = 2;
 
 interface DragState {
   mode: DragMode;
@@ -78,7 +78,11 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const state = dragState.current;
     if (!state) return;
-    const deltaUnits = Math.round((e.clientX - state.startX) / (unitWidth * DRAG_SENSITIVITY));
+    const rawDelta = e.clientX - state.startX;
+    const deltaUnits =
+      state.mode === 'move'
+        ? Math.round(rawDelta / (unitWidth * MOVE_SENSITIVITY))
+        : Math.round(rawDelta / unitWidth);
     if (state.mode === 'move') {
       onUpdateBlock(task.id, state.blockId, unitsToStart(state.origUnits + deltaUnits));
     } else if (state.mode === 'resize') {
