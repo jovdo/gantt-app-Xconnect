@@ -89,6 +89,7 @@ body {
 }
 
 .gantt-corner {
+  position: relative;
   width: var(--name-col-width, 200px);
   flex-shrink: 0;
   padding: 8px 12px;
@@ -162,6 +163,7 @@ body {
 }
 
 .gantt-task-name {
+  position: relative;
   width: var(--name-col-width, 200px);
   flex-shrink: 0;
   display: flex;
@@ -315,6 +317,20 @@ body {
   padding: 2px 6px;
   line-height: 1;
   flex-shrink: 0;
+}
+
+.gantt-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -4px;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 3;
+}
+
+.gantt-resize-handle:hover {
+  background: rgba(37, 99, 235, 0.18);
 }
 
 .gantt-toggle:hover {

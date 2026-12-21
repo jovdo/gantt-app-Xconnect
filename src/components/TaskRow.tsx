@@ -10,14 +10,34 @@ interface Props {
   isCollapsed: boolean;
   onToggleCollapsed: () => void;
   onBarContextMenu: (x: number, y: number, taskId: string) => void;
+  nameColWidth: number;
+  onNameColResize: (width: number) => void;
+  onNameColReset: () => void;
   onUpdate: (patch: Partial<Omit<Task, 'id'>>) => void;
   onRemove: () => void;
 }
 
 type DragMode = 'move' | 'resize';
 
-export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, onUpdate, onRemove }: Props) {
+export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, nameColWidth, onNameColResize, onNameColReset, onUpdate, onRemove }: Props) {
   const dragState = useRef<{ mode: DragMode; startX: number; origStart: string; origDuration: number } | null>(null);
+  const resizeState = useRef<{ startX: number; startWidth: number } | null>(null);
+
+  const onResizeDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    resizeState.current = { startX: e.clientX, startWidth: nameColWidth };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onResizeMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!resizeState.current) return;
+    const w = resizeState.current.startWidth + (e.clientX - resizeState.current.startX);
+    onNameColResize(Math.min(800, Math.max(120, Math.round(w))));
+  };
+  const onResizeUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    resizeState.current = null;
+    e.currentTarget.releasePointerCapture(e.pointerId);
+  };
 
   const offsetDays = diffDays(rangeStart, task.start);
   const left = offsetDays * dayWidth;
@@ -104,6 +124,14 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
         <button className="btn btn--small" onClick={onRemove} title="Verwijderen">
           ✕
         </button>
+        <div
+          className="gantt-resize-handle"
+          onPointerDown={onResizeDown}
+          onPointerMove={onResizeMove}
+          onPointerUp={onResizeUp}
+          onDoubleClick={onNameColReset}
+          title="Sleep om de kolombreedte aan te passen — dubbelklik voor automatisch"
+        />
       </div>
       <div className="gantt-lane" onDragOver={onLaneDragOver} onDrop={onLaneDrop}>
         {showBar && (
