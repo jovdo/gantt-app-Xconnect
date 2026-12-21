@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Task } from '../types';
 import { addDays, diffDays, formatShort, parseISODate } from '../dateUtils';
 import TaskRow from './TaskRow';
@@ -73,12 +73,32 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
 
   const todayIdx = diffDays(start, new Date().toISOString().slice(0, 10));
 
-  const nameColWidth = useMemo(() => {
+  const autoNameColWidth = useMemo(() => {
     const projects = tasks.filter((t) => t.type === 'project');
     const names = projects.length > 0 ? projects : tasks;
     const maxLen = names.reduce((m, t) => Math.max(m, t.name.length), 'Taak'.length);
     return Math.max(160, Math.ceil(maxLen * 8) + 100);
   }, [tasks]);
+
+  const [manualNameColWidth, setManualNameColWidth] = useState<number | null>(null);
+  const nameColWidth = manualNameColWidth ?? autoNameColWidth;
+  const resizeState = useRef<{ startX: number; startWidth: number } | null>(null);
+
+  const clampWidth = (w: number) => Math.min(800, Math.max(120, Math.round(w)));
+  const onResizeDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    resizeState.current = { startX: e.clientX, startWidth: nameColWidth };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onResizeMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!resizeState.current) return;
+    setManualNameColWidth(clampWidth(resizeState.current.startWidth + (e.clientX - resizeState.current.startX)));
+  };
+  const onResizeUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    resizeState.current = null;
+    e.currentTarget.releasePointerCapture(e.pointerId);
+  };
 
   const visibleTasks = useMemo(() => {
     const byId = new Map(tasks.map((t) => [t.id, t]));
@@ -102,7 +122,17 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
     <div className="gantt" style={{ '--name-col-width': `${nameColWidth}px` } as React.CSSProperties}>
       <div className="gantt-scroll">
         <div className="gantt-header" style={{ width: nameColWidth + dayCount * DAY_WIDTH }}>
-          <div className="gantt-corner">Taak</div>
+          <div className="gantt-corner">
+            Taak
+            <div
+              className="gantt-resize-handle"
+              onPointerDown={onResizeDown}
+              onPointerMove={onResizeMove}
+              onPointerUp={onResizeUp}
+              onDoubleClick={() => setManualNameColWidth(null)}
+              title="Sleep om de kolombreedte aan te passen — dubbelklik voor automatisch"
+            />
+          </div>
           <div className="gantt-timeline">
             <div className="gantt-months">
               {months.map((m) => (
@@ -145,6 +175,9 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
               isCollapsed={collapsed.has(task.id)}
               onToggleCollapsed={() => onToggleCollapsed(task.id)}
               onBarContextMenu={onBarContextMenu}
+              nameColWidth={nameColWidth}
+              onNameColResize={setManualNameColWidth}
+              onNameColReset={() => setManualNameColWidth(null)}
               onUpdate={(patch) => onUpdateTask(task.id, patch)}
               onRemove={() => onRemoveTask(task.id)}
             />
