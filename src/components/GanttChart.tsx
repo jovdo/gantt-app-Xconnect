@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Task, TimeBlock } from '../types';
+import { DayMode, Task, TimeBlock } from '../types';
 import { addDays, diffDays, formatShort, parseISODate } from '../dateUtils';
 import TaskRow from './TaskRow';
 
@@ -11,6 +11,7 @@ const MIN_DAYS = 365;
 
 interface Props {
   tasks: Task[];
+  dayMode: DayMode;
   collapsed: Set<string>;
   onToggleCollapsed: (id: string) => void;
   onUpdateTask: (id: string, patch: Partial<Omit<Task, 'id' | 'blocks'>>) => void;
@@ -21,8 +22,10 @@ interface Props {
   onMoveBlockToRow: (taskId: string, blockId: string, targetRowId: string) => void;
 }
 
-export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpdateTask, onRemoveTask, onBarContextMenu, onAddBlock, onUpdateBlock, onMoveBlockToRow }: Props) {
+export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapsed, onUpdateTask, onRemoveTask, onBarContextMenu, onAddBlock, onUpdateBlock, onMoveBlockToRow }: Props) {
   const bodyRef = useRef<HTMLDivElement>(null);
+  const unitsPerDay = dayMode === 'half' ? 2 : 1;
+  const unitWidth = DAY_WIDTH / unitsPerDay;
   const { start, dayCount } = useMemo(() => {
     const allBlocks = tasks.flatMap((t) => t.blocks);
     let min = allBlocks.length
@@ -168,7 +171,7 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
                 </span>
               ))}
             </div>
-            <div className="gantt-days">
+            <div className={`gantt-days${dayMode === 'half' ? ' gantt-days--half' : ''}`}>
             {days.map((d) => {
               const dt = parseISODate(d);
               const isMonday = dt.getDay() === 1;
@@ -201,7 +204,8 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
               key={task.id}
               task={task}
               rangeStart={start}
-              dayWidth={DAY_WIDTH}
+              unitWidth={unitWidth}
+              dayMode={dayMode}
               hasChildren={childIds.has(task.id)}
               isCollapsed={collapsed.has(task.id)}
               onToggleCollapsed={() => onToggleCollapsed(task.id)}

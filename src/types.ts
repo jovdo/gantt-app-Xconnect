@@ -1,7 +1,11 @@
+export type DayMode = 'whole' | 'half';
+
 export interface TimeBlock {
   id: string;
   /** ISO date string, yyyy-mm-dd */
   start: string;
+  /** true = blok start in de tweede helft van de dag (alleen bij halve-dagenmodus) */
+  startHalf?: boolean;
   durationDays: number;
   /** eigen kleur (bijv. vanuit 'Algemene dingen') */
   color?: string;
