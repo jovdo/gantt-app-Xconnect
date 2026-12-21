@@ -10,6 +10,9 @@ export default function SettingsModal({ onClose, dayMode, onDayModeChange }: Pro
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Instellingen">
+        <button className="modal-close" onClick={onClose} aria-label="Sluiten" title="Sluiten">
+          ✕
+        </button>
         <h2>Instellingen</h2>
         <div className="settings-row">
           <span className="settings-label">Dagindeling</span>
