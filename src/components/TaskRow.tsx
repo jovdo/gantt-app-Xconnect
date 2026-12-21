@@ -80,15 +80,12 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const state = dragState.current;
     if (!state) return;
-    const rawDelta = e.clientX - state.startX;
-    const deltaUnits =
-      state.mode === 'move'
-        ? Math.round(rawDelta / (unitWidth * MOVE_SENSITIVITY))
-        : Math.round(rawDelta / unitWidth);
-    if (state.mode === 'move') setDragPos({ x: e.clientX, y: e.clientY, blockId: state.blockId });
     if (state.mode === 'move') {
-      onUpdateBlock(task.id, state.blockId, unitsToStart(state.origUnits + deltaUnits));
-    } else if (state.mode === 'resize') {
+      setDragPos({ x: e.clientX, y: e.clientY, blockId: state.blockId });
+      return;
+    }
+    const deltaUnits = Math.round((e.clientX - state.startX) / unitWidth);
+    if (state.mode === 'resize') {
       const newDurationUnits = Math.max(1, state.origDurationUnits + deltaUnits);
       onUpdateBlock(task.id, state.blockId, { durationDays: newDurationUnits / unitsPerDay });
     } else {
@@ -105,6 +102,11 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
     const state = dragState.current;
     setDragPos(null);
     if (state?.mode === 'move') {
+      const rawDelta = e.clientX - state.startX;
+      const deltaUnits = Math.round(rawDelta / (unitWidth * MOVE_SENSITIVITY));
+      if (deltaUnits !== 0) {
+        onUpdateBlock(task.id, state.blockId, unitsToStart(state.origUnits + deltaUnits));
+      }
       const target = getRowAtClientY(e.clientY);
       if (target && target.id !== task.id && target.type !== 'project') {
         onMoveBlockToRow(task.id, state.blockId, target.id);
