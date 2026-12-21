@@ -143,6 +143,8 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
     : task.type === 'sub' ? 'gantt-bar gantt-bar--sub'
     : 'gantt-bar';
 
+  const totalHours = Math.round(task.blocks.reduce((sum, b) => sum + b.durationDays * 8, 0));
+
   const blockRange = task.blocks.length
     ? {
         first: task.blocks.reduce((a, b) => (b.start < a ? b.start : a), task.blocks[0].start),
@@ -211,6 +213,9 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
           onDoubleClick={onNameColReset}
           title="Sleep om de kolombreedte aan te passen — dubbelklik voor automatisch"
         />
+      </div>
+      <div className="gantt-hours-cell" title="Totaal aantal uren in deze rij (1 dag = 8 uur, halve dag = 4 uur)">
+        {totalHours}
       </div>
       <div
         className={`gantt-lane${dayMode === 'half' ? ' gantt-lane--half' : ''}`}
