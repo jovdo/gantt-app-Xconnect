@@ -79,6 +79,15 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
 
   const todayIdx = diffDays(start, new Date().toISOString().slice(0, 10));
 
+  const weekendIndices = useMemo(() => {
+    const result: number[] = [];
+    days.forEach((d, i) => {
+      const day = parseISODate(d).getDay();
+      if (day === 0 || day === 6) result.push(i);
+    });
+    return result;
+  }, [days]);
+
   const autoNameColWidth = useMemo(() => {
     const projects = tasks.filter((t) => t.type === 'project');
     const names = projects.length > 0 ? projects : tasks;
@@ -163,10 +172,11 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
             {days.map((d) => {
               const dt = parseISODate(d);
               const isMonday = dt.getDay() === 1;
+              const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
               return (
                 <div
                   key={d}
-                  className={`gantt-day${isMonday ? ' gantt-day--week' : ''}`}
+                  className={`gantt-day${isMonday ? ' gantt-day--week' : ''}${isWeekend ? ' gantt-day--weekend' : ''}`}
                   style={{ width: DAY_WIDTH }}
                   title={d}
                 >
@@ -179,6 +189,13 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
         </div>
 
         <div className="gantt-body" ref={bodyRef}>
+          {weekendIndices.map((i) => (
+            <div
+              key={i}
+              className="gantt-weekend"
+              style={{ left: nameColWidth + i * DAY_WIDTH, width: DAY_WIDTH }}
+            />
+          ))}
           {visibleTasks.map((task) => (
             <TaskRow
               key={task.id}

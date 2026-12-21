@@ -141,6 +141,22 @@ body {
   color: #334155;
 }
 
+.gantt-day--weekend {
+  background: rgba(148, 163, 184, 0.18);
+}
+
+.gantt-body {
+  position: relative;
+}
+
+.gantt-weekend {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(148, 163, 184, 0.15);
+  pointer-events: none;
+}
+
 .gantt-body {
   display: flex;
   flex-direction: column;
@@ -153,6 +169,8 @@ body {
 }
 
 .gantt-row {
+  position: relative;
+  z-index: 1;
   display: flex;
   border-bottom: 1px solid #f1f5f9;
   height: 48px;
