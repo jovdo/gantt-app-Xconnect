@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { DayMode, GeneralItem, Task, TimeBlock } from '../types';
 import { addDays, diffDays, formatShort } from '../dateUtils';
 
@@ -37,6 +37,7 @@ interface DragState {
 
 export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, nameColWidth, onNameColResize, onNameColReset, getRowAtClientY, onMoveBlockToRow, onAddBlock, onUpdateBlock, onUpdate, onRemove }: Props) {
   const dragState = useRef<DragState | null>(null);
+  const [dragPos, setDragPos] = useState<{ x: number; y: number; blockId: string } | null>(null);
   const resizeState = useRef<{ startX: number; startWidth: number } | null>(null);
 
   const unitsPerDay = dayMode === 'half' ? 2 : 1;
@@ -72,6 +73,7 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
       origUnits: blockToUnits(block),
       origDurationUnits: block.durationDays * unitsPerDay,
     };
+    if (mode === 'move') setDragPos({ x: e.clientX, y: e.clientY, blockId: block.id });
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
@@ -83,6 +85,7 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
       state.mode === 'move'
         ? Math.round(rawDelta / (unitWidth * MOVE_SENSITIVITY))
         : Math.round(rawDelta / unitWidth);
+    if (state.mode === 'move') setDragPos({ x: e.clientX, y: e.clientY, blockId: state.blockId });
     if (state.mode === 'move') {
       onUpdateBlock(task.id, state.blockId, unitsToStart(state.origUnits + deltaUnits));
     } else if (state.mode === 'resize') {
@@ -100,6 +103,7 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
 
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const state = dragState.current;
+    setDragPos(null);
     if (state?.mode === 'move') {
       const target = getRowAtClientY(e.clientY);
       if (target && target.id !== task.id && target.type !== 'project') {
@@ -205,7 +209,7 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
           return (
             <div
               key={block.id}
-              className={barClass}
+              className={`${barClass}${dragPos?.blockId === block.id ? ' gantt-bar--dragging' : ''}`}
               style={{ left, width, background: block.color }}
               onPointerDown={onPointerDown('move', block)}
               onPointerMove={onPointerMove}
@@ -232,6 +236,24 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
           );
         })}
       </div>
+      {dragPos && (() => {
+        const b = task.blocks.find((bl) => bl.id === dragPos.blockId);
+        if (!b) return null;
+        const label = [b.icon, b.label].filter(Boolean).join(' ');
+        return (
+          <div
+            className="gantt-bar-ghost"
+            style={{
+              left: dragPos.x + 10,
+              top: dragPos.y + 10,
+              width: b.durationDays * unitsPerDay * unitWidth,
+              background: b.color,
+            }}
+          >
+            <span className="gantt-bar-label">{label}</span>
+          </div>
+        );
+      })()}
     </div>
   );
 }
