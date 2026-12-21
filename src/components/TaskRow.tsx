@@ -15,6 +15,7 @@ interface Props {
   onNameColResize: (width: number) => void;
   onNameColReset: () => void;
   getRowAtClientY: (clientY: number) => Task | null;
+  getRowSnapY: (clientY: number) => number | null;
   onMoveBlockToRow: (taskId: string, blockId: string, targetRowId: string) => void;
   onAddBlock: (taskId: string, block: Omit<TimeBlock, 'id'>) => void;
   onUpdateBlock: (taskId: string, blockId: string, patch: Partial<Omit<TimeBlock, 'id'>>) => void;
@@ -33,7 +34,7 @@ interface DragState {
   origDurationUnits: number;
 }
 
-export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, nameColWidth, onNameColResize, onNameColReset, getRowAtClientY, onMoveBlockToRow, onAddBlock, onUpdateBlock, onUpdate, onRemove }: Props) {
+export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, nameColWidth, onNameColResize, onNameColReset, getRowAtClientY, getRowSnapY, onMoveBlockToRow, onAddBlock, onUpdateBlock, onUpdate, onRemove }: Props) {
   const dragState = useRef<DragState | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number; blockId: string } | null>(null);
   const resizeState = useRef<{ startX: number; startWidth: number } | null>(null);
@@ -74,9 +75,10 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
     };
     if (mode === 'move') {
       const st = dragState.current;
+      const snapY = getRowSnapY(e.clientY);
       setDragPos({
         x: st.laneLeft + st.origUnits * unitWidth + 10,
-        y: e.clientY + 10,
+        y: snapY ?? e.clientY + 10,
         blockId: block.id,
       });
     }
@@ -88,9 +90,10 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
     if (!state) return;
     if (state.mode === 'move') {
       const deltaUnits = Math.round((e.clientX - state.startX) / unitWidth);
+      const snapY = getRowSnapY(e.clientY);
       setDragPos({
         x: state.laneLeft + (state.origUnits + deltaUnits) * unitWidth + 10,
-        y: e.clientY + 10,
+        y: snapY ?? e.clientY + 10,
         blockId: state.blockId,
       });
       return;
