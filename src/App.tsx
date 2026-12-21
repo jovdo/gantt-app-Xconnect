@@ -10,6 +10,10 @@ export default function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [generalItems, setGeneralItems] = useState<GeneralItem[]>([]);
+  const [iconItems] = useState<GeneralItem[]>([
+    { id: 'icon-testen-rk', name: 'Testen RK', icon: '🧪', color: 'hsl(150, 70%, 45%)' },
+    { id: 'icon-leveren-rk', name: 'Leveren RK', icon: '🚚', color: 'hsl(215, 80%, 55%)' },
+  ]);
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; taskId: string } | null>(null);
 
   const deleteTimeBlock = (id: string) => {
@@ -167,7 +171,7 @@ export default function App() {
         onRemoveTask={removeTask}
         onBarContextMenu={(x, y, taskId) => setCtxMenu({ x, y, taskId })}
       />
-      <GeneralPanel items={generalItems} onAdd={addGeneralItem} />
+      <GeneralPanel items={generalItems} iconItems={iconItems} onAdd={addGeneralItem} />
       {ctxMenu && (
         <div
           className="ctx-overlay"

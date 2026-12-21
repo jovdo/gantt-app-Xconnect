@@ -11,12 +11,15 @@ export interface Task {
   quantity?: number;
   /** eigen kleur (bijv. vanuit 'Algemene dingen') */
   color?: string;
+  /** icoon (bijv. 🧪 of 🚚) dat op het balkje wordt getoond */
+  icon?: string;
 }
 
 export interface GeneralItem {
   id: string;
   name: string;
   color: string;
+  icon?: string;
 }
 
 export interface NewProjectInput {

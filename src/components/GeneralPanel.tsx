@@ -3,10 +3,11 @@ import { GeneralItem } from '../types';
 
 interface Props {
   items: GeneralItem[];
+  iconItems: GeneralItem[];
   onAdd: (name: string) => void;
 }
 
-export default function GeneralPanel({ items, onAdd }: Props) {
+export default function GeneralPanel({ items, iconItems, onAdd }: Props) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
 
@@ -46,6 +47,30 @@ export default function GeneralPanel({ items, onAdd }: Props) {
             </div>
           ))}
           {items.length === 0 && <span className="general-empty">Nog geen namen toegevoegd</span>}
+        </div>
+      </div>
+      <div className="general-icons">
+        <div className="general-sub-header">
+          <span className="general-sub-title">Icoontjes</span>
+        </div>
+        <div className="general-items">
+          {iconItems.map((item) => (
+            <div
+              key={item.id}
+              className="general-item general-icon-item"
+              draggable
+              title="Sleep naar een subregel in de planning om een planningblok te plaatsen"
+              onDragStart={(e) => {
+                e.dataTransfer.setData('application/x-general-item', JSON.stringify(item));
+                e.dataTransfer.effectAllowed = 'copy';
+              }}
+            >
+              <span className="general-swatch general-icon-swatch" style={{ background: item.color }}>
+                {item.icon}
+              </span>
+              <span>{item.name}</span>
+            </div>
+          ))}
         </div>
       </div>
       </div>
