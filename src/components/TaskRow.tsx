@@ -31,6 +31,7 @@ interface DragState {
   mode: DragMode;
   blockId: string;
   startX: number;
+  laneLeft: number;
   origUnits: number;
   origDurationUnits: number;
 }
@@ -70,6 +71,7 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
       mode,
       blockId: block.id,
       startX: e.clientX,
+      laneLeft: (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect().left,
       origUnits: blockToUnits(block),
       origDurationUnits: block.durationDays * unitsPerDay,
     };
@@ -81,7 +83,13 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
     const state = dragState.current;
     if (!state) return;
     if (state.mode === 'move') {
-      setDragPos({ x: e.clientX, y: e.clientY, blockId: state.blockId });
+      const rawDelta = e.clientX - state.startX;
+      const deltaUnits = Math.round(rawDelta / (unitWidth * MOVE_SENSITIVITY));
+      setDragPos({
+        x: state.laneLeft + (state.origUnits + deltaUnits) * unitWidth + 10,
+        y: e.clientY + 10,
+        blockId: state.blockId,
+      });
       return;
     }
     const deltaUnits = Math.round((e.clientX - state.startX) / unitWidth);
@@ -246,8 +254,8 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
           <div
             className="gantt-bar-ghost"
             style={{
-              left: dragPos.x + 10,
-              top: dragPos.y + 10,
+              left: dragPos.x,
+              top: dragPos.y,
               width: b.durationDays * unitsPerDay * unitWidth,
               background: b.color,
             }}
