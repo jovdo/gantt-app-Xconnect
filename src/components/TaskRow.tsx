@@ -96,7 +96,7 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
     e.stopPropagation();
     const item = JSON.parse(raw) as GeneralItem;
     const dayIdx = Math.max(0, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / dayWidth));
-    onUpdate({ start: addDays(rangeStart, dayIdx), durationDays: 1, color: item.color });
+    onUpdate({ start: addDays(rangeStart, dayIdx), durationDays: 1, color: item.color, icon: item.icon });
   };
 
   return (
@@ -148,7 +148,7 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
           }}
           title={`${task.name} — versleep om te verplaatsen, rechtermuisklik voor opties`}
         >
-          <span className="gantt-bar-label">{task.name}</span>
+          <span className="gantt-bar-label">{task.icon ? `${task.icon} ` : ''}{task.name}</span>
           <div
             className="gantt-bar-resize"
             onPointerDown={onPointerDown('resize')}
