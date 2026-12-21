@@ -13,13 +13,15 @@ interface Props {
   nameColWidth: number;
   onNameColResize: (width: number) => void;
   onNameColReset: () => void;
+  getRowAtClientY: (clientY: number) => Task | null;
+  onMoveBarToRow: (taskId: string, targetRowId: string) => void;
   onUpdate: (patch: Partial<Omit<Task, 'id'>>) => void;
   onRemove: () => void;
 }
 
 type DragMode = 'move' | 'resize';
 
-export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, nameColWidth, onNameColResize, onNameColReset, onUpdate, onRemove }: Props) {
+export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, nameColWidth, onNameColResize, onNameColReset, getRowAtClientY, onMoveBarToRow, onUpdate, onRemove }: Props) {
   const dragState = useRef<{ mode: DragMode; startX: number; origStart: string; origDuration: number } | null>(null);
   const resizeState = useRef<{ startX: number; startWidth: number } | null>(null);
 
@@ -62,6 +64,13 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
   };
 
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragState.current;
+    if (state?.mode === 'move' && task.color != null) {
+      const target = getRowAtClientY(e.clientY);
+      if (target && target.id !== task.id && target.type !== 'project') {
+        onMoveBarToRow(task.id, target.id);
+      }
+    }
     dragState.current = null;
     e.currentTarget.releasePointerCapture(e.pointerId);
   };

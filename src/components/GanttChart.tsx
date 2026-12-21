@@ -4,6 +4,7 @@ import { addDays, diffDays, formatShort, parseISODate } from '../dateUtils';
 import TaskRow from './TaskRow';
 
 export const DAY_WIDTH = 40;
+const ROW_HEIGHT = 48;
 const PADDING_DAYS = 3;
 /** Minimale zichtbare periode (1 jaar), zodat je eindeloos vooruit kunt plannen */
 const MIN_DAYS = 365;
@@ -15,9 +16,11 @@ interface Props {
   onUpdateTask: (id: string, patch: Partial<Omit<Task, 'id'>>) => void;
   onRemoveTask: (id: string) => void;
   onBarContextMenu: (x: number, y: number, taskId: string) => void;
+  onMoveBarToRow: (taskId: string, targetRowId: string) => void;
 }
 
-export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpdateTask, onRemoveTask, onBarContextMenu }: Props) {
+export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpdateTask, onRemoveTask, onBarContextMenu, onMoveBarToRow }: Props) {
+  const bodyRef = useRef<HTMLDivElement>(null);
   const { start, dayCount } = useMemo(() => {
     let min = tasks.length
       ? tasks.reduce((acc, t) => (t.start < acc ? t.start : acc), tasks[0].start)
@@ -118,6 +121,14 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
     return set;
   }, [tasks]);
 
+  const getRowAtClientY = (clientY: number): Task | null => {
+    const el = bodyRef.current;
+    if (!el) return null;
+    const idx = Math.floor((clientY - el.getBoundingClientRect().top) / ROW_HEIGHT);
+    if (idx < 0 || idx >= visibleTasks.length) return null;
+    return visibleTasks[idx];
+  };
+
   return (
     <div className="gantt" style={{ '--name-col-width': `${nameColWidth}px` } as React.CSSProperties}>
       <div className="gantt-scroll">
@@ -164,7 +175,7 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
           </div>
         </div>
 
-        <div className="gantt-body">
+        <div className="gantt-body" ref={bodyRef}>
           {visibleTasks.map((task) => (
             <TaskRow
               key={task.id}
@@ -175,6 +186,8 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
               isCollapsed={collapsed.has(task.id)}
               onToggleCollapsed={() => onToggleCollapsed(task.id)}
               onBarContextMenu={onBarContextMenu}
+              getRowAtClientY={getRowAtClientY}
+              onMoveBarToRow={onMoveBarToRow}
               nameColWidth={nameColWidth}
               onNameColResize={setManualNameColWidth}
               onNameColReset={() => setManualNameColWidth(null)}

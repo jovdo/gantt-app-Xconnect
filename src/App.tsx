@@ -11,7 +11,7 @@ export default function App() {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [generalItems, setGeneralItems] = useState<GeneralItem[]>([]);
   const [iconItems] = useState<GeneralItem[]>([
-    { id: 'icon-testen-rk', name: 'Testen RK', icon: '🧪', color: 'hsl(150, 70%, 45%)' },
+    { id: 'icon-testen-rk', name: 'Testen RK', icon: '🧭', color: 'hsl(150, 70%, 45%)' },
     { id: 'icon-leveren-rk', name: 'Leveren RK', icon: '🚚', color: 'hsl(215, 80%, 55%)' },
   ]);
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; taskId: string } | null>(null);
@@ -134,6 +134,26 @@ export default function App() {
     });
   };
 
+  const moveBarToRow = (taskId: string, targetRowId: string) => {
+    setTasks((prev) => {
+      const src = prev.find((t) => t.id === taskId);
+      const dst = prev.find((t) => t.id === targetRowId);
+      if (!src || !dst || dst.type === 'project' || src.color == null) return prev;
+      let p: Task | undefined = dst;
+      while (p?.parentId) {
+        if (p.parentId === taskId) return prev;
+        p = prev.find((t) => t.id === p!.parentId);
+      }
+      return prev.map((t) => {
+        if (t.id === taskId) return { ...t, color: undefined, icon: undefined };
+        if (t.id === targetRowId) {
+          return { ...t, start: src.start, durationDays: src.durationDays, color: src.color, icon: src.icon };
+        }
+        return t;
+      });
+    });
+  };
+
   const updateTask = (id: string, patch: Partial<Omit<Task, 'id'>>) => {
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
   };
@@ -170,6 +190,7 @@ export default function App() {
         onUpdateTask={updateTask}
         onRemoveTask={removeTask}
         onBarContextMenu={(x, y, taskId) => setCtxMenu({ x, y, taskId })}
+        onMoveBarToRow={moveBarToRow}
       />
       <GeneralPanel items={generalItems} iconItems={iconItems} onAdd={addGeneralItem} />
       {ctxMenu && (
