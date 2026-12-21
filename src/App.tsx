@@ -139,6 +139,7 @@ export default function App() {
       const src = prev.find((t) => t.id === taskId);
       const dst = prev.find((t) => t.id === targetRowId);
       if (!src || !dst || dst.type === 'project' || src.color == null) return prev;
+      if (dst.color != null) return prev;
       let p: Task | undefined = dst;
       while (p?.parentId) {
         if (p.parentId === taskId) return prev;
