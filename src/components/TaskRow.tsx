@@ -1,11 +1,12 @@
 import { useRef } from 'react';
-import { GeneralItem, Task, TimeBlock } from '../types';
+import { DayMode, GeneralItem, Task, TimeBlock } from '../types';
 import { addDays, diffDays, formatShort } from '../dateUtils';
 
 interface Props {
   task: Task;
   rangeStart: string;
-  dayWidth: number;
+  unitWidth: number;
+  dayMode: DayMode;
   hasChildren: boolean;
   isCollapsed: boolean;
   onToggleCollapsed: () => void;
@@ -27,13 +28,20 @@ interface DragState {
   mode: DragMode;
   blockId: string;
   startX: number;
-  origStart: string;
-  origDuration: number;
+  origUnits: number;
+  origDurationUnits: number;
 }
 
-export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, nameColWidth, onNameColResize, onNameColReset, getRowAtClientY, onMoveBlockToRow, onAddBlock, onUpdateBlock, onUpdate, onRemove }: Props) {
+export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, nameColWidth, onNameColResize, onNameColReset, getRowAtClientY, onMoveBlockToRow, onAddBlock, onUpdateBlock, onUpdate, onRemove }: Props) {
   const dragState = useRef<DragState | null>(null);
   const resizeState = useRef<{ startX: number; startWidth: number } | null>(null);
+
+  const unitsPerDay = dayMode === 'half' ? 2 : 1;
+  const blockToUnits = (b: TimeBlock) => diffDays(rangeStart, b.start) * unitsPerDay + (b.startHalf ? 1 : 0);
+  const unitsToStart = (units: number): { start: string; startHalf?: boolean } => ({
+    start: addDays(rangeStart, Math.floor(units / unitsPerDay)),
+    startHalf: unitsPerDay === 2 ? units % 2 === 1 : undefined,
+  });
 
   const onResizeDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -54,18 +62,25 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
   const onPointerDown = (mode: DragMode, block: TimeBlock) => (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    dragState.current = { mode, blockId: block.id, startX: e.clientX, origStart: block.start, origDuration: block.durationDays };
+    dragState.current = {
+      mode,
+      blockId: block.id,
+      startX: e.clientX,
+      origUnits: blockToUnits(block),
+      origDurationUnits: block.durationDays * unitsPerDay,
+    };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const state = dragState.current;
     if (!state) return;
-    const deltaDays = Math.round((e.clientX - state.startX) / dayWidth);
+    const deltaUnits = Math.round((e.clientX - state.startX) / unitWidth);
     if (state.mode === 'move') {
-      onUpdateBlock(task.id, state.blockId, { start: addDays(state.origStart, deltaDays) });
+      onUpdateBlock(task.id, state.blockId, unitsToStart(state.origUnits + deltaUnits));
     } else {
-      onUpdateBlock(task.id, state.blockId, { durationDays: Math.max(1, state.origDuration + deltaDays) });
+      const newDurationUnits = Math.max(1, state.origDurationUnits + deltaUnits);
+      onUpdateBlock(task.id, state.blockId, { durationDays: newDurationUnits / unitsPerDay });
     }
   };
 
@@ -118,9 +133,9 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
     e.preventDefault();
     e.stopPropagation();
     const item = JSON.parse(raw) as GeneralItem;
-    const dayIdx = Math.max(0, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / dayWidth));
+    const unitIdx = Math.max(0, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / unitWidth));
     onAddBlock(task.id, {
-      start: addDays(rangeStart, dayIdx),
+      ...unitsToStart(unitIdx),
       durationDays: 1,
       color: item.color,
       icon: item.icon,
@@ -164,10 +179,14 @@ export default function TaskRow({ task, rangeStart, dayWidth, hasChildren, isCol
           title="Sleep om de kolombreedte aan te passen — dubbelklik voor automatisch"
         />
       </div>
-      <div className="gantt-lane" onDragOver={onLaneDragOver} onDrop={onLaneDrop}>
+      <div
+        className={`gantt-lane${dayMode === 'half' ? ' gantt-lane--half' : ''}`}
+        onDragOver={onLaneDragOver}
+        onDrop={onLaneDrop}
+      >
         {task.blocks.map((block) => {
-          const left = diffDays(rangeStart, block.start) * dayWidth;
-          const width = block.durationDays * dayWidth;
+          const left = blockToUnits(block) * unitWidth;
+          const width = block.durationDays * unitsPerDay * unitWidth;
           const label = [block.icon, block.label].filter(Boolean).join(' ');
           return (
             <div
