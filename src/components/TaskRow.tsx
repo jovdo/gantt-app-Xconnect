@@ -24,9 +24,6 @@ interface Props {
 
 type DragMode = 'move' | 'resize' | 'resize-start';
 
-/** Hoeveelheid pixels extra nodig per planningseenheid bij het verplaatsen van een heel blok — remt verslepen af */
-const MOVE_SENSITIVITY = 2;
-
 interface DragState {
   mode: DragMode;
   blockId: string;
@@ -75,7 +72,14 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
       origUnits: blockToUnits(block),
       origDurationUnits: block.durationDays * unitsPerDay,
     };
-    if (mode === 'move') setDragPos({ x: e.clientX, y: e.clientY, blockId: block.id });
+    if (mode === 'move') {
+      const st = dragState.current;
+      setDragPos({
+        x: st.laneLeft + st.origUnits * unitWidth + 10,
+        y: e.clientY + 10,
+        blockId: block.id,
+      });
+    }
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
@@ -83,8 +87,7 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
     const state = dragState.current;
     if (!state) return;
     if (state.mode === 'move') {
-      const rawDelta = e.clientX - state.startX;
-      const deltaUnits = Math.round(rawDelta / (unitWidth * MOVE_SENSITIVITY));
+      const deltaUnits = Math.round((e.clientX - state.startX) / unitWidth);
       setDragPos({
         x: state.laneLeft + (state.origUnits + deltaUnits) * unitWidth + 10,
         y: e.clientY + 10,
@@ -110,8 +113,7 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
     const state = dragState.current;
     setDragPos(null);
     if (state?.mode === 'move') {
-      const rawDelta = e.clientX - state.startX;
-      const deltaUnits = Math.round(rawDelta / (unitWidth * MOVE_SENSITIVITY));
+      const deltaUnits = Math.round((e.clientX - state.startX) / unitWidth);
       if (deltaUnits !== 0) {
         onUpdateBlock(task.id, state.blockId, unitsToStart(state.origUnits + deltaUnits));
       }
