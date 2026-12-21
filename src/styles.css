@@ -115,6 +115,32 @@ body {
   align-items: flex-end;
 }
 
+.gantt-hours-col {
+  width: var(--hours-col-width, 56px);
+  flex-shrink: 0;
+  padding: 8px 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #64748b;
+  border-right: 1px solid #e2e8f0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.gantt-hours-cell {
+  width: var(--hours-col-width, 56px);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #334155;
+  border-right: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
 .gantt-timeline {
   display: flex;
   flex-direction: column;
@@ -249,8 +275,8 @@ body {
     repeating-linear-gradient(to right, transparent 0 279px, #cbd5e1 279px 280px),
     repeating-linear-gradient(to right, transparent 0 39px, #e2e8f0 39px 40px);
   background-repeat: no-repeat;
-  background-size: calc(100% - var(--name-col-width, 200px)) 100%;
-  background-position-x: var(--name-col-width, 200px);
+  background-size: calc(100% - var(--name-col-width, 200px) - var(--hours-col-width, 56px)) 100%;
+  background-position-x: calc(var(--name-col-width, 200px) + var(--hours-col-width, 56px));
 }
 
 .gantt-row {

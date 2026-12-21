@@ -4,6 +4,7 @@ import { addDays, diffDays, formatShort, parseISODate } from '../dateUtils';
 import TaskRow from './TaskRow';
 
 export const DAY_WIDTH = 40;
+export const HOURS_COL_WIDTH = 56;
 const ROW_HEIGHT = 48;
 const PADDING_DAYS = 3;
 /** Minimale zichtbare periode (1 jaar), zodat je eindeloos vooruit kunt plannen */
@@ -154,9 +155,12 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
   };
 
   return (
-    <div className="gantt" style={{ '--name-col-width': `${nameColWidth}px` } as React.CSSProperties}>
+    <div
+      className="gantt"
+      style={{ '--name-col-width': `${nameColWidth}px`, '--hours-col-width': `${HOURS_COL_WIDTH}px` } as React.CSSProperties}
+    >
       <div className="gantt-scroll">
-        <div className="gantt-header" style={{ width: nameColWidth + dayCount * DAY_WIDTH }}>
+        <div className="gantt-header" style={{ width: nameColWidth + HOURS_COL_WIDTH + dayCount * DAY_WIDTH }}>
           <div className="gantt-corner">
             Taak
             <div
@@ -168,6 +172,7 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
               title="Sleep om de kolombreedte aan te passen — dubbelklik voor automatisch"
             />
           </div>
+          <div className="gantt-hours-col">Uren</div>
           <div className="gantt-timeline">
             <div className="gantt-months">
               {months.map((m) => (
@@ -205,7 +210,7 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
             <div
               key={i}
               className="gantt-weekend"
-              style={{ left: nameColWidth + i * DAY_WIDTH, width: DAY_WIDTH }}
+              style={{ left: nameColWidth + HOURS_COL_WIDTH + i * DAY_WIDTH, width: DAY_WIDTH }}
             />
           ))}
           {visibleTasks.map((task) => (
@@ -241,7 +246,7 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
         {todayIdx >= 0 && todayIdx < dayCount && (
           <div
             className="gantt-today"
-            style={{ left: nameColWidth + todayIdx * DAY_WIDTH + DAY_WIDTH / 2 }}
+            style={{ left: nameColWidth + HOURS_COL_WIDTH + todayIdx * DAY_WIDTH + DAY_WIDTH / 2 }}
           />
         )}
       </div>
