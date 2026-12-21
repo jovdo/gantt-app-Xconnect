@@ -105,17 +105,24 @@ body {
 }
 
 .gantt-corner {
-  position: relative;
+  position: sticky;
+  left: 0;
+  z-index: 3;
   width: var(--name-col-width, 200px);
   flex-shrink: 0;
   padding: 8px 12px;
   font-weight: 600;
   border-right: 1px solid #e2e8f0;
+  background: #f8fafc;
+  box-shadow: 4px 0 6px -4px rgba(15, 23, 42, 0.15);
   display: flex;
   align-items: flex-end;
 }
 
 .gantt-hours-col {
+  position: sticky;
+  left: var(--name-col-width, 200px);
+  z-index: 3;
   width: var(--hours-col-width, 56px);
   flex-shrink: 0;
   padding: 8px 6px;
@@ -123,12 +130,17 @@ body {
   font-weight: 600;
   color: #64748b;
   border-right: 1px solid #e2e8f0;
+  background: #f8fafc;
+  box-shadow: 4px 0 6px -4px rgba(15, 23, 42, 0.15);
   display: flex;
   align-items: flex-end;
   justify-content: center;
 }
 
 .gantt-hours-cell {
+  position: sticky;
+  left: var(--name-col-width, 200px);
+  z-index: 2;
   width: var(--hours-col-width, 56px);
   flex-shrink: 0;
   display: flex;
@@ -139,6 +151,7 @@ body {
   color: #334155;
   border-right: 1px solid #e2e8f0;
   background: #f8fafc;
+  box-shadow: 4px 0 6px -4px rgba(15, 23, 42, 0.15);
 }
 
 .gantt-timeline {
@@ -292,7 +305,9 @@ body {
 }
 
 .gantt-task-name {
-  position: relative;
+  position: sticky;
+  left: 0;
+  z-index: 2;
   width: var(--name-col-width, 200px);
   flex-shrink: 0;
   display: flex;
@@ -300,6 +315,8 @@ body {
   gap: 6px;
   padding: 4px 8px;
   border-right: 1px solid #e2e8f0;
+  background: #fff;
+  box-shadow: 4px 0 6px -4px rgba(15, 23, 42, 0.15);
 }
 
 .gantt-task-name input {
@@ -419,6 +436,10 @@ body {
 }
 
 .gantt-row--project {
+  background: #eef2ff;
+}
+
+.gantt-row--project .gantt-task-name {
   background: #eef2ff;
 }
 
