@@ -346,6 +346,12 @@ body {
   background: rgba(255, 255, 255, 0.25);
 }
 
+.gantt-bar-resize--left {
+  right: auto;
+  left: 0;
+  border-radius: 6px 0 0 6px;
+}
+
 .gantt-today {
   position: absolute;
   top: 0;

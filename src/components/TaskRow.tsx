@@ -22,7 +22,7 @@ interface Props {
   onRemove: () => void;
 }
 
-type DragMode = 'move' | 'resize';
+type DragMode = 'move' | 'resize' | 'resize-start';
 
 interface DragState {
   mode: DragMode;
@@ -78,9 +78,16 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
     const deltaUnits = Math.round((e.clientX - state.startX) / unitWidth);
     if (state.mode === 'move') {
       onUpdateBlock(task.id, state.blockId, unitsToStart(state.origUnits + deltaUnits));
-    } else {
+    } else if (state.mode === 'resize') {
       const newDurationUnits = Math.max(1, state.origDurationUnits + deltaUnits);
       onUpdateBlock(task.id, state.blockId, { durationDays: newDurationUnits / unitsPerDay });
+    } else {
+      const newDurationUnits = Math.max(1, state.origDurationUnits - deltaUnits);
+      const startShift = state.origDurationUnits - newDurationUnits;
+      onUpdateBlock(task.id, state.blockId, {
+        ...unitsToStart(state.origUnits + startShift),
+        durationDays: newDurationUnits / unitsPerDay,
+      });
     }
   };
 
@@ -204,6 +211,11 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
               title={`${label || task.name} — versleep om te verplaatsen, rechtermuisklik voor opties`}
             >
               <span className="gantt-bar-label">{label}</span>
+              <div
+                className="gantt-bar-resize gantt-bar-resize--left"
+                onPointerDown={onPointerDown('resize-start', block)}
+                title="Sleep om de start aan te passen"
+              />
               <div
                 className="gantt-bar-resize"
                 onPointerDown={onPointerDown('resize', block)}
