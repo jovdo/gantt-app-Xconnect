@@ -29,7 +29,11 @@ interface DragState {
   mode: DragMode;
   blockId: string;
   startX: number;
-  laneLeft: number;
+  laneEl: HTMLElement;
+  scrollEl: HTMLElement | null;
+  scrollLeft0: number;
+  lastClientX: number;
+  lastClientY: number;
   origUnits: number;
   origDurationUnits: number;
 }
@@ -38,6 +42,41 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
   const dragState = useRef<DragState | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number; blockId: string } | null>(null);
   const resizeState = useRef<{ startX: number; startWidth: number } | null>(null);
+  const scrollTimer = useRef<number | null>(null);
+
+  const stopAutoScroll = () => {
+    if (scrollTimer.current !== null) {
+      window.clearInterval(scrollTimer.current);
+      scrollTimer.current = null;
+    }
+  };
+
+  const moveDeltaUnits = (st: DragState, clientX: number) => {
+    const scrollDelta = (st.scrollEl?.scrollLeft ?? 0) - st.scrollLeft0;
+    return Math.round(((clientX - st.startX) + scrollDelta) / unitWidth);
+  };
+
+  const moveGhostPos = (st: DragState, clientX: number, clientY: number) => {
+    const deltaUnits = moveDeltaUnits(st, clientX);
+    const laneLeft = st.laneEl.getBoundingClientRect().left;
+    const snapY = getRowSnapY(clientY);
+    return { x: laneLeft + (st.origUnits + deltaUnits) * unitWidth + 10, y: snapY ?? clientY + 10, blockId: st.blockId };
+  };
+
+  const startAutoScroll = () => {
+    stopAutoScroll();
+    scrollTimer.current = window.setInterval(() => {
+      const st = dragState.current;
+      if (!st || st.mode !== 'move' || !st.scrollEl) return;
+      const rect = st.scrollEl.getBoundingClientRect();
+      const EDGE = 60;
+      const STEP = 16;
+      if (st.lastClientX <= rect.left + EDGE) st.scrollEl.scrollLeft -= STEP;
+      else if (st.lastClientX >= rect.right - EDGE) st.scrollEl.scrollLeft += STEP;
+      else return;
+      setDragPos(moveGhostPos(st, st.lastClientX, st.lastClientY));
+    }, 50);
+  };
 
   const unitsPerDay = dayMode === 'half' ? 2 : 1;
   const blockToUnits = (b: TimeBlock) => diffDays(rangeStart, b.start) * unitsPerDay + (b.startHalf ? 1 : 0);
@@ -65,22 +104,24 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
   const onPointerDown = (mode: DragMode, block: TimeBlock) => (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    const laneEl = e.currentTarget.parentElement as HTMLElement;
+    const scrollEl = laneEl.closest('.gantt-scroll') as HTMLElement | null;
     dragState.current = {
       mode,
       blockId: block.id,
       startX: e.clientX,
-      laneLeft: (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect().left,
+      laneEl,
+      scrollEl,
+      scrollLeft0: scrollEl?.scrollLeft ?? 0,
+      lastClientX: e.clientX,
+      lastClientY: e.clientY,
       origUnits: blockToUnits(block),
       origDurationUnits: block.durationDays * unitsPerDay,
     };
     if (mode === 'move') {
       const st = dragState.current;
-      const snapY = getRowSnapY(e.clientY);
-      setDragPos({
-        x: st.laneLeft + st.origUnits * unitWidth + 10,
-        y: snapY ?? e.clientY + 10,
-        blockId: block.id,
-      });
+      setDragPos(moveGhostPos(st, e.clientX, e.clientY));
+      startAutoScroll();
     }
     e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -89,13 +130,9 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
     const state = dragState.current;
     if (!state) return;
     if (state.mode === 'move') {
-      const deltaUnits = Math.round((e.clientX - state.startX) / unitWidth);
-      const snapY = getRowSnapY(e.clientY);
-      setDragPos({
-        x: state.laneLeft + (state.origUnits + deltaUnits) * unitWidth + 10,
-        y: snapY ?? e.clientY + 10,
-        blockId: state.blockId,
-      });
+      state.lastClientX = e.clientX;
+      state.lastClientY = e.clientY;
+      setDragPos(moveGhostPos(state, e.clientX, e.clientY));
       return;
     }
     const deltaUnits = Math.round((e.clientX - state.startX) / unitWidth);
@@ -114,9 +151,10 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
 
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const state = dragState.current;
+    stopAutoScroll();
     setDragPos(null);
     if (state?.mode === 'move') {
-      const deltaUnits = Math.round((e.clientX - state.startX) / unitWidth);
+      const deltaUnits = moveDeltaUnits(state, e.clientX);
       if (deltaUnits !== 0) {
         onUpdateBlock(task.id, state.blockId, unitsToStart(state.origUnits + deltaUnits));
       }
