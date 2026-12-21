@@ -1,18 +1,26 @@
-export interface Task {
+export interface TimeBlock {
   id: string;
-  name: string;
   /** ISO date string, yyyy-mm-dd */
   start: string;
   durationDays: number;
+  /** eigen kleur (bijv. vanuit 'Algemene dingen') */
+  color?: string;
+  /** icoon (bijv. 🧪 of 🚚) dat op het blokje wordt getoond */
+  icon?: string;
+  /** label (bijv. naam van een persoon) */
+  label?: string;
+}
+
+export interface Task {
+  id: string;
+  name: string;
   type?: 'task' | 'project' | 'sub';
   parentId?: string;
   /** 0 = losstaand/project, 1 = subregel, 2 = sub-subregel */
   level?: number;
   quantity?: number;
-  /** eigen kleur (bijv. vanuit 'Algemene dingen') */
-  color?: string;
-  /** icoon (bijv. 🧪 of 🚚) dat op het balkje wordt getoond */
-  icon?: string;
+  /** alle planblokjes in deze regel */
+  blocks: TimeBlock[];
 }
 
 export interface GeneralItem {

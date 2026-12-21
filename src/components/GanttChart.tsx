@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Task } from '../types';
+import { Task, TimeBlock } from '../types';
 import { addDays, diffDays, formatShort, parseISODate } from '../dateUtils';
 import TaskRow from './TaskRow';
 
@@ -13,22 +13,25 @@ interface Props {
   tasks: Task[];
   collapsed: Set<string>;
   onToggleCollapsed: (id: string) => void;
-  onUpdateTask: (id: string, patch: Partial<Omit<Task, 'id'>>) => void;
+  onUpdateTask: (id: string, patch: Partial<Omit<Task, 'id' | 'blocks'>>) => void;
   onRemoveTask: (id: string) => void;
-  onBarContextMenu: (x: number, y: number, taskId: string) => void;
-  onMoveBarToRow: (taskId: string, targetRowId: string) => void;
+  onBarContextMenu: (x: number, y: number, taskId: string, blockId: string) => void;
+  onAddBlock: (taskId: string, block: Omit<TimeBlock, 'id'>) => void;
+  onUpdateBlock: (taskId: string, blockId: string, patch: Partial<Omit<TimeBlock, 'id'>>) => void;
+  onMoveBlockToRow: (taskId: string, blockId: string, targetRowId: string) => void;
 }
 
-export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpdateTask, onRemoveTask, onBarContextMenu, onMoveBarToRow }: Props) {
+export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpdateTask, onRemoveTask, onBarContextMenu, onAddBlock, onUpdateBlock, onMoveBlockToRow }: Props) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const { start, dayCount } = useMemo(() => {
-    let min = tasks.length
-      ? tasks.reduce((acc, t) => (t.start < acc ? t.start : acc), tasks[0].start)
+    const allBlocks = tasks.flatMap((t) => t.blocks);
+    let min = allBlocks.length
+      ? allBlocks.reduce((acc, b) => (b.start < acc ? b.start : acc), allBlocks[0].start)
       : addDays(new Date().toISOString().slice(0, 10), 0);
-    let max = tasks.length
-      ? tasks.reduce(
-          (acc, t) => {
-            const end = addDays(t.start, t.durationDays - 1);
+    let max = allBlocks.length
+      ? allBlocks.reduce(
+          (acc, b) => {
+            const end = addDays(b.start, b.durationDays - 1);
             return end > acc ? end : acc;
           },
           addDays(min, 6)
@@ -187,7 +190,9 @@ export default function GanttChart({ tasks, collapsed, onToggleCollapsed, onUpda
               onToggleCollapsed={() => onToggleCollapsed(task.id)}
               onBarContextMenu={onBarContextMenu}
               getRowAtClientY={getRowAtClientY}
-              onMoveBarToRow={onMoveBarToRow}
+              onMoveBlockToRow={onMoveBlockToRow}
+              onAddBlock={onAddBlock}
+              onUpdateBlock={onUpdateBlock}
               nameColWidth={nameColWidth}
               onNameColResize={setManualNameColWidth}
               onNameColReset={() => setManualNameColWidth(null)}
