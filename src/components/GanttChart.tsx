@@ -205,7 +205,7 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
           </div>
         </div>
 
-        <div className="gantt-body" ref={bodyRef}>
+        <div className="gantt-body" ref={bodyRef} style={{ width: nameColWidth + HOURS_COL_WIDTH + dayCount * DAY_WIDTH }}>
           {weekendIndices.map((i) => (
             <div
               key={i}
