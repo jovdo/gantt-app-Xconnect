@@ -213,6 +213,7 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
       color: item.color,
       icon: item.icon,
       label: item.icon ? undefined : item.name,
+      sourceId: item.id,
     });
   };
 

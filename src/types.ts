@@ -13,6 +13,8 @@ export interface TimeBlock {
   icon?: string;
   /** label (bijv. naam van een persoon) */
   label?: string;
+  /** id van het GeneralItem (persoon/icoon) waaruit dit blok is ontstaan */
+  sourceId?: string;
 }
 
 export interface Task {
