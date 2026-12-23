@@ -732,6 +732,8 @@ body {
   flex: 1;
   min-height: 0;
   display: flex;
+  gap: 8px;
+  padding: 8px;
 }
 
 .general-sub {
@@ -740,7 +742,10 @@ body {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #e2e8f0;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
 }
 
 .general-icons {
@@ -749,7 +754,10 @@ body {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #e2e8f0;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
 }
 
 .general-sub-title {
