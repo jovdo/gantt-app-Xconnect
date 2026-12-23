@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { DayMode, GeneralItem, NewProjectInput, Task, TimeBlock } from './types';
 import GanttChart from './components/GanttChart';
 import NewProjectModal from './components/NewProjectModal';
 import SettingsModal from './components/SettingsModal';
 import GeneralPanel from './components/GeneralPanel';
+import ToolsPanel from './components/ToolsPanel';
 
 export default function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -12,6 +13,7 @@ export default function App() {
   const [dayMode, setDayMode] = useState<DayMode>('whole');
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [generalItems, setGeneralItems] = useState<GeneralItem[]>([]);
+  const [checkedPersons, setCheckedPersons] = useState<Set<string>>(new Set());
   const [iconItems] = useState<GeneralItem[]>([
     { id: 'icon-testen-rk', name: 'Testen RK', icon: '🧭', color: 'hsl(150, 70%, 45%)' },
     { id: 'icon-leveren-rk', name: 'Leveren RK', icon: '🚚', color: 'hsl(215, 80%, 55%)' },
@@ -184,6 +186,20 @@ export default function App() {
     });
   };
 
+  const togglePerson = (id: string) => {
+    setCheckedPersons((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const visibleTasks = useMemo(() => {
+    if (checkedPersons.size === 0) return tasks;
+    return tasks.filter((t) => t.blocks.some((b) => b.sourceId && checkedPersons.has(b.sourceId)));
+  }, [tasks, checkedPersons]);
+
   return (
     <div className="app">
       <header className="app-header">
@@ -205,7 +221,7 @@ export default function App() {
         </div>
       </header>
       <GanttChart
-        tasks={tasks}
+        tasks={visibleTasks}
         dayMode={dayMode}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
@@ -216,7 +232,10 @@ export default function App() {
         onUpdateBlock={updateBlock}
         onMoveBlockToRow={moveBlockToRow}
       />
-      <GeneralPanel items={generalItems} iconItems={iconItems} onAdd={addGeneralItem} />
+      <div className="app-bottom">
+        <ToolsPanel persons={generalItems} checked={checkedPersons} onToggle={togglePerson} />
+        <GeneralPanel items={generalItems} iconItems={iconItems} onAdd={addGeneralItem} />
+      </div>
       {ctxMenu && (
         <div
           className="ctx-overlay"
