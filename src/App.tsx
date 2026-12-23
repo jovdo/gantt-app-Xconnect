@@ -197,7 +197,24 @@ export default function App() {
 
   const visibleTasks = useMemo(() => {
     if (checkedPersons.size === 0) return tasks;
-    return tasks.filter((t) => t.blocks.some((b) => b.sourceId && checkedPersons.has(b.sourceId)));
+    const byId = new Map(tasks.map((t) => [t.id, t]));
+    const matchingIds = new Set(
+      tasks
+        .filter((t) => t.blocks.some((b) => b.sourceId && checkedPersons.has(b.sourceId)))
+        .map((t) => t.id)
+    );
+    const keep = new Set<string>();
+    for (const t of tasks) {
+      if (t.type === 'project') keep.add(t.id);
+    }
+    for (const id of matchingIds) {
+      let cur: Task | undefined = byId.get(id);
+      while (cur) {
+        keep.add(cur.id);
+        cur = cur.parentId ? byId.get(cur.parentId) : undefined;
+      }
+    }
+    return tasks.filter((t) => keep.has(t.id));
   }, [tasks, checkedPersons]);
 
   return (
