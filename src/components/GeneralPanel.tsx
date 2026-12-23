@@ -21,7 +21,7 @@ export default function GeneralPanel({ items, iconItems, onAdd }: Props) {
   return (
     <section className="general-panel">
       <div className="general-header">
-        <h2>Algemeen</h2>
+        <h2>Personen</h2>
       </div>
       <div className="general-body">
       <div className="general-sub">
