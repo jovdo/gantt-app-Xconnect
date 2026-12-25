@@ -200,6 +200,23 @@ export default function App() {
     });
   };
 
+  const sortProjectsByOpdrachtgever = () => {
+    setTasks((prev) => {
+      const subtreeOf = (t: Task): Task[] => [
+        t,
+        ...prev.filter((x) => x.parentId === t.id).flatMap(subtreeOf),
+      ];
+      const projects = prev.filter((t) => t.type === 'project');
+      const rest = prev.filter((t) => t.type !== 'project' && !t.parentId);
+      const sorted = [...projects].sort(
+        (a, b) =>
+          (a.opdrachtgever ?? '￿').localeCompare(b.opdrachtgever ?? '￿') ||
+          a.name.localeCompare(b.name)
+      );
+      return [...sorted.flatMap(subtreeOf), ...rest];
+    });
+  };
+
   const togglePerson = (id: string) => {
     setCheckedPersons((prev) => {
       const next = new Set(prev);
@@ -264,7 +281,12 @@ export default function App() {
         onMoveBlockToRow={moveBlockToRow}
       />
       <div className="app-bottom">
-        <ToolsPanel persons={generalItems} checked={checkedPersons} onToggle={togglePerson} />
+        <ToolsPanel
+          persons={generalItems}
+          checked={checkedPersons}
+          onToggle={togglePerson}
+          onSortProjects={sortProjectsByOpdrachtgever}
+        />
         <GeneralPanel items={generalItems} iconItems={iconItems} onAdd={addGeneralItem} />
       </div>
       {ctxMenu && (
