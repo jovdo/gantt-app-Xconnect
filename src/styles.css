@@ -585,6 +585,14 @@ body {
   font-size: 0.9rem;
 }
 
+.modal-field select {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 0.9rem;
+  background: #fff;
+}
+
 .modal-field input:focus {
   border-color: #2563eb;
   outline: none;
