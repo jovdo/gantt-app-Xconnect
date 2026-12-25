@@ -56,11 +56,13 @@ export default function App() {
 
   const addProject = (input: NewProjectInput) => {
     const projectId = `p${Date.now()}`;
+    const og = opdrachtgevers.find((o) => o.name === input.opdrachtgever);
     const project: Task = {
       id: projectId,
       name: input.name,
       type: 'project',
       opdrachtgever: input.opdrachtgever,
+      opdrachtgeverColor: og?.color,
       blocks: [],
     };
     const subs: Task[] = [];

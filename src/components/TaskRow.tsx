@@ -219,7 +219,10 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
 
   return (
     <div className={rowClass}>
-      <div className="gantt-task-name">
+      <div
+        className="gantt-task-name"
+        style={task.opdrachtgeverColor ? { background: task.opdrachtgeverColor } : undefined}
+      >
         {hasChildren && (
           <button
             className="gantt-toggle"
