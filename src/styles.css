@@ -683,6 +683,15 @@ body {
   gap: 8px;
 }
 
+.tools-section--divider {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 10px;
+}
+
+.tools-sort-btn {
+  align-self: flex-start;
+}
+
 .tools-checkbox-list {
   display: flex;
   flex-direction: column;
