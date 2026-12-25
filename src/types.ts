@@ -27,6 +27,8 @@ export interface Task {
   quantity?: number;
   /** naam van de opdrachtgever van het project */
   opdrachtgever?: string;
+  /** achtergrondkleur van de projectnaam (kleur van de opdrachtgever) */
+  opdrachtgeverColor?: string;
   /** alle planblokjes in deze regel */
   blocks: TimeBlock[];
 }
