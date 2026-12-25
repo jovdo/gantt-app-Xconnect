@@ -4,9 +4,10 @@ interface Props {
   persons: GeneralItem[];
   checked: Set<string>;
   onToggle: (id: string) => void;
+  onSortProjects: () => void;
 }
 
-export default function ToolsPanel({ persons, checked, onToggle }: Props) {
+export default function ToolsPanel({ persons, checked, onToggle, onSortProjects }: Props) {
   return (
     <section className="tools-panel">
       <div className="general-header">
@@ -34,6 +35,12 @@ export default function ToolsPanel({ persons, checked, onToggle }: Props) {
           <span className="tools-hint">
             Geen vinkje = alle regels zichtbaar. Met vinkjes: alleen regels met die persoon(s).
           </span>
+        </div>
+        <div className="tools-section">
+          <button className="btn" onClick={onSortProjects}>
+            Projecten sorteren
+          </button>
+          <span className="tools-hint">Sorteert projecten op opdrachtgever, inclusief alle subregels en planningen.</span>
         </div>
       </div>
     </section>
