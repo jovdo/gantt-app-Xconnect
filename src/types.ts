@@ -25,6 +25,8 @@ export interface Task {
   /** 0 = losstaand/project, 1 = subregel, 2 = sub-subregel */
   level?: number;
   quantity?: number;
+  /** naam van de opdrachtgever van het project */
+  opdrachtgever?: string;
   /** alle planblokjes in deze regel */
   blocks: TimeBlock[];
 }
@@ -36,8 +38,16 @@ export interface GeneralItem {
   icon?: string;
 }
 
+export interface Opdrachtgever {
+  id: string;
+  name: string;
+  color: string;
+}
+
 export interface NewProjectInput {
   name: string;
+  /** naam van de gekozen opdrachtgever */
+  opdrachtgever?: string;
   /** aantal tekenwerk-subregels, alleen als het vinkje aan staat */
   tekenwerk?: number;
   /** aantal kastenbouw-subregels, alleen als het vinkje aan staat */

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { DayMode, GeneralItem, NewProjectInput, Task, TimeBlock } from './types';
+import { DayMode, GeneralItem, NewProjectInput, Opdrachtgever, Task, TimeBlock } from './types';
 import GanttChart from './components/GanttChart';
 import NewProjectModal from './components/NewProjectModal';
 import SettingsModal from './components/SettingsModal';
@@ -14,6 +14,10 @@ export default function App() {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [generalItems, setGeneralItems] = useState<GeneralItem[]>([]);
   const [checkedPersons, setCheckedPersons] = useState<Set<string>>(new Set());
+  const [opdrachtgevers, setOpdrachtgevers] = useState<Opdrachtgever[]>([
+    { id: 'og-tilburg', name: 'Tilburg', color: 'hsl(30, 90%, 55%)' },
+    { id: 'og-wezep', name: 'Wezep', color: 'hsl(220, 15%, 85%)' },
+  ]);
   const [iconItems] = useState<GeneralItem[]>([
     { id: 'icon-testen-rk', name: 'Testen RK', icon: '🧭', color: 'hsl(150, 70%, 45%)' },
     { id: 'icon-leveren-rk', name: 'Leveren RK', icon: '🚚', color: 'hsl(215, 80%, 55%)' },
@@ -43,12 +47,20 @@ export default function App() {
     });
   };
 
+  const addOpdrachtgever = (name: string): Opdrachtgever => {
+    const hue = Math.round((opdrachtgevers.length * 137.5) % 360);
+    const og: Opdrachtgever = { id: `og${Date.now()}`, name, color: `hsl(${hue}, 70%, 55%)` };
+    setOpdrachtgevers((prev) => [...prev, og]);
+    return og;
+  };
+
   const addProject = (input: NewProjectInput) => {
     const projectId = `p${Date.now()}`;
     const project: Task = {
       id: projectId,
       name: input.name,
       type: 'project',
+      opdrachtgever: input.opdrachtgever,
       blocks: [],
     };
     const subs: Task[] = [];
@@ -289,6 +301,8 @@ export default function App() {
             addProject(input);
             setModalOpen(false);
           }}
+          opdrachtgevers={opdrachtgevers}
+          onAddOpdrachtgever={addOpdrachtgever}
         />
       )}
     </div>
