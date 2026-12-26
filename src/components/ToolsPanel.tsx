@@ -36,8 +36,8 @@ export default function ToolsPanel({ persons, checked, onToggle, onSortProjects 
             Geen vinkje = alle regels zichtbaar. Met vinkjes: alleen regels met die persoon(s).
           </span>
         </div>
-        <div className="tools-section">
-          <button className="btn" onClick={onSortProjects}>
+        <div className="tools-section tools-section--divider">
+          <button className="btn tools-sort-btn" onClick={onSortProjects}>
             Projecten sorteren
           </button>
           <span className="tools-hint">Sorteert projecten op opdrachtgever, inclusief alle subregels en planningen.</span>
