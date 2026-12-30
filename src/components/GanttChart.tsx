@@ -50,6 +50,41 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
     return Array.from({ length: dayCount }, (_, i) => addDays(start, i));
   }, [start, dayCount]);
 
+  /** Per dag de kleur van de eerste persoon die meer dan 8 uur op die dag is ingepland */
+  const overloadColors = useMemo(() => {
+    const hoursPerDayPerson = new Map<string, Map<number, number>>();
+    const colorPerPerson = new Map<string, string>();
+    for (const t of tasks) {
+      for (const b of t.blocks) {
+        if (!b.sourceId) continue;
+        const coveredDays = Math.max(1, Math.round(b.durationDays));
+        const perDay = (b.durationDays * 8) / coveredDays;
+        const startIdx = diffDays(start, b.start);
+        let perDayMap = hoursPerDayPerson.get(b.sourceId);
+        if (!perDayMap) {
+          perDayMap = new Map();
+          hoursPerDayPerson.set(b.sourceId, perDayMap);
+        }
+        if (b.color) colorPerPerson.set(b.sourceId, b.color);
+        for (let i = 0; i < coveredDays; i++) {
+          const dayIdx = startIdx + i;
+          if (dayIdx < 0 || dayIdx >= dayCount) continue;
+          perDayMap.set(dayIdx, (perDayMap.get(dayIdx) ?? 0) + perDay);
+        }
+      }
+    }
+    const result = new Map<number, string>();
+    for (const [personId, perDayMap] of hoursPerDayPerson) {
+      for (const [dayIdx, hours] of perDayMap) {
+        if (hours > 8 && !result.has(dayIdx)) {
+          const c = colorPerPerson.get(personId);
+          if (c) result.set(dayIdx, c);
+        }
+      }
+    }
+    return result;
+  }, [tasks, start, dayCount]);
+
   const months = useMemo(() => {
     const result: { key: string; label: string; left: number; width: number }[] = [];
     let curKey = '';
@@ -186,15 +221,16 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
               ))}
             </div>
             <div className={`gantt-days${dayMode === 'half' ? ' gantt-days--half' : ''}`}>
-            {days.map((d) => {
+            {days.map((d, i) => {
               const dt = parseISODate(d);
               const isMonday = dt.getDay() === 1;
               const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
+              const overload = overloadColors.get(i);
               return (
                 <div
                   key={d}
                   className={`gantt-day${isMonday ? ' gantt-day--week' : ''}${isWeekend ? ' gantt-day--weekend' : ''}`}
-                  style={{ width: DAY_WIDTH }}
+                  style={{ width: DAY_WIDTH, ...(overload ? { background: overload } : {}) }}
                   title={d}
                 >
                   {dt.getDate()}
