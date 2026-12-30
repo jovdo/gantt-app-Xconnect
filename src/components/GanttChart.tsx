@@ -5,6 +5,7 @@ import TaskRow from './TaskRow';
 
 export const DAY_WIDTH = 40;
 export const HOURS_COL_WIDTH = 56;
+export const PL_COL_WIDTH = 170;
 const ROW_HEIGHT = 48;
 const PADDING_DAYS = 3;
 /** Minimale zichtbare periode (1 jaar), zodat je eindeloos vooruit kunt plannen */
@@ -192,10 +193,10 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
   return (
     <div
       className="gantt"
-      style={{ '--name-col-width': `${nameColWidth}px`, '--hours-col-width': `${HOURS_COL_WIDTH}px` } as React.CSSProperties}
+      style={{ '--name-col-width': `${nameColWidth}px`, '--hours-col-width': `${HOURS_COL_WIDTH}px`, '--pl-col-width': `${PL_COL_WIDTH}px` } as React.CSSProperties}
     >
       <div className="gantt-scroll">
-        <div className="gantt-header" style={{ width: nameColWidth + HOURS_COL_WIDTH + dayCount * DAY_WIDTH }}>
+        <div className="gantt-header" style={{ width: nameColWidth + PL_COL_WIDTH + HOURS_COL_WIDTH + dayCount * DAY_WIDTH }}>
           <div className="gantt-corner">
             Taak
             <div
@@ -207,6 +208,7 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
               title="Sleep om de kolombreedte aan te passen — dubbelklik voor automatisch"
             />
           </div>
+          <div className="gantt-pl-col">P.L.</div>
           <div className="gantt-hours-col">Uren</div>
           <div className="gantt-timeline">
             <div className="gantt-months">
@@ -241,12 +243,12 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
           </div>
         </div>
 
-        <div className="gantt-body" ref={bodyRef} style={{ width: nameColWidth + HOURS_COL_WIDTH + dayCount * DAY_WIDTH }}>
+        <div className="gantt-body" ref={bodyRef} style={{ width: nameColWidth + PL_COL_WIDTH + HOURS_COL_WIDTH + dayCount * DAY_WIDTH }}>
           {weekendIndices.map((i) => (
             <div
               key={i}
               className="gantt-weekend"
-              style={{ left: nameColWidth + HOURS_COL_WIDTH + i * DAY_WIDTH, width: DAY_WIDTH }}
+              style={{ left: nameColWidth + PL_COL_WIDTH + HOURS_COL_WIDTH + i * DAY_WIDTH, width: DAY_WIDTH }}
             />
           ))}
           {visibleTasks.map((task) => (
@@ -282,7 +284,7 @@ export default function GanttChart({ tasks, dayMode, collapsed, onToggleCollapse
         {todayIdx >= 0 && todayIdx < dayCount && (
           <div
             className="gantt-today"
-            style={{ left: nameColWidth + HOURS_COL_WIDTH + todayIdx * DAY_WIDTH + DAY_WIDTH / 2 }}
+            style={{ left: nameColWidth + PL_COL_WIDTH + HOURS_COL_WIDTH + todayIdx * DAY_WIDTH + DAY_WIDTH / 2 }}
           />
         )}
       </div>

@@ -264,6 +264,13 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
           title="Sleep om de kolombreedte aan te passen — dubbelklik voor automatisch"
         />
       </div>
+      <div
+        className="gantt-pl-cell"
+        style={task.opdrachtgeverColor ? { background: task.opdrachtgeverColor } : undefined}
+        title={task.projectleider ? `Projectleider: ${task.projectleider}` : undefined}
+      >
+        {task.projectleider ?? ''}
+      </div>
       <div className="gantt-hours-cell" title="Totaal aantal uren in deze rij (1 dag = 8 uur, halve dag = 4 uur)">
         {totalHours}
       </div>
