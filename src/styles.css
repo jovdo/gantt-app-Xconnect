@@ -593,6 +593,12 @@ body {
   background: #fff;
 }
 
+.modal-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
 .modal-field input:focus {
   border-color: #2563eb;
   outline: none;

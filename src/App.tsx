@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { DayMode, GeneralItem, NewProjectInput, Opdrachtgever, Task, TimeBlock } from './types';
+import { DayMode, GeneralItem, NewProjectInput, Opdrachtgever, Projectleider, Task, TimeBlock } from './types';
 import GanttChart from './components/GanttChart';
 import NewProjectModal from './components/NewProjectModal';
 import SettingsModal from './components/SettingsModal';
@@ -17,6 +17,11 @@ export default function App() {
   const [opdrachtgevers, setOpdrachtgevers] = useState<Opdrachtgever[]>([
     { id: 'og-tilburg', name: 'Tilburg', color: 'hsl(30, 90%, 55%)' },
     { id: 'og-wezep', name: 'Wezep', color: 'hsl(220, 15%, 85%)' },
+  ]);
+  const [projectleiders, setProjectleiders] = useState<Projectleider[]>([
+    { id: 'pl-piet', name: 'Piet van der Zanden', vestigingId: 'og-tilburg' },
+    { id: 'pl-niels-leijen', name: 'Niels Leijen', vestigingId: 'og-tilburg' },
+    { id: 'pl-niels-lanser', name: 'Niels Lanser', vestigingId: 'og-wezep' },
   ]);
   const [iconItems] = useState<GeneralItem[]>([
     { id: 'icon-testen-rk', name: 'Testen RK', icon: '🧭', color: 'hsl(150, 70%, 45%)' },
@@ -54,6 +59,12 @@ export default function App() {
     return og;
   };
 
+  const addProjectleider = (name: string, vestigingId: string): Projectleider => {
+    const pl: Projectleider = { id: `pl${Date.now()}`, name, vestigingId };
+    setProjectleiders((prev) => [...prev, pl]);
+    return pl;
+  };
+
   const addProject = (input: NewProjectInput) => {
     const projectId = `p${Date.now()}`;
     const og = opdrachtgevers.find((o) => o.name === input.opdrachtgever);
@@ -63,6 +74,7 @@ export default function App() {
       type: 'project',
       opdrachtgever: input.opdrachtgever,
       opdrachtgeverColor: og?.color,
+      projectleider: input.projectleider,
       blocks: [],
     };
     const subs: Task[] = [];
@@ -327,6 +339,8 @@ export default function App() {
           }}
           opdrachtgevers={opdrachtgevers}
           onAddOpdrachtgever={addOpdrachtgever}
+          projectleiders={projectleiders}
+          onAddProjectleider={addProjectleider}
         />
       )}
     </div>
