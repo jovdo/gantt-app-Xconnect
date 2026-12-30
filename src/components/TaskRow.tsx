@@ -41,6 +41,7 @@ interface DragState {
 export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChildren, isCollapsed, onToggleCollapsed, onBarContextMenu, nameColWidth, onNameColResize, onNameColReset, getRowAtClientY, getRowSnapY, onMoveBlockToRow, onAddBlock, onUpdateBlock, onUpdate, onRemove }: Props) {
   const dragState = useRef<DragState | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number; blockId: string } | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const resizeState = useRef<{ startX: number; startWidth: number } | null>(null);
   const scrollTimer = useRef<number | null>(null);
 
@@ -244,7 +245,14 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
             {formatShort(blockRange.first)} – {formatShort(blockRange.last)}
           </span>
         )}
-        <button className="btn btn--small" onClick={onRemove} title="Verwijderen">
+        <button
+          className="btn btn--small"
+          onClick={(e) => {
+            e.stopPropagation();
+            setConfirmRemove(true);
+          }}
+          title="Verwijderen"
+        >
           ✕
         </button>
         <div
@@ -316,6 +324,28 @@ export default function TaskRow({ task, rangeStart, unitWidth, dayMode, hasChild
           </div>
         );
       })()}
+      {confirmRemove && (
+        <div className="modal-overlay" onClick={() => setConfirmRemove(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} role="alertdialog" aria-modal="true">
+            <h2>Regel verwijderen</h2>
+            <p>Weet je het zeker dat je deze regel wilt verwijderen?</p>
+            <div className="modal-actions">
+              <button className="btn btn--ghost" onClick={() => setConfirmRemove(false)}>
+                Annuleren
+              </button>
+              <button
+                className="btn"
+                onClick={() => {
+                  setConfirmRemove(false);
+                  onRemove();
+                }}
+              >
+                Bevestigen
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
