@@ -29,6 +29,8 @@ export interface Task {
   opdrachtgever?: string;
   /** achtergrondkleur van de projectnaam (kleur van de opdrachtgever) */
   opdrachtgeverColor?: string;
+  /** naam van de projectleider van het project */
+  projectleider?: string;
   /** alle planblokjes in deze regel */
   blocks: TimeBlock[];
 }
@@ -46,10 +48,19 @@ export interface Opdrachtgever {
   color: string;
 }
 
+export interface Projectleider {
+  id: string;
+  name: string;
+  /** id van de opdrachtgever/vestiging waartoe deze projectleider behoort */
+  vestigingId: string;
+}
+
 export interface NewProjectInput {
   name: string;
   /** naam van de gekozen opdrachtgever */
   opdrachtgever?: string;
+  /** naam van de gekozen projectleider */
+  projectleider?: string;
   /** aantal tekenwerk-subregels, alleen als het vinkje aan staat */
   tekenwerk?: number;
   /** aantal kastenbouw-subregels, alleen als het vinkje aan staat */
