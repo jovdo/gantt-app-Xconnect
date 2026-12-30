@@ -119,9 +119,47 @@ body {
   align-items: flex-end;
 }
 
-.gantt-hours-col {
+.gantt-pl-col {
   position: sticky;
   left: var(--name-col-width, 200px);
+  z-index: 3;
+  width: var(--pl-col-width, 72px);
+  flex-shrink: 0;
+  padding: 8px 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #64748b;
+  border-right: 1px solid #e2e8f0;
+  background: #f8fafc;
+  box-shadow: 4px 0 6px -4px rgba(15, 23, 42, 0.15);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.gantt-pl-cell {
+  position: sticky;
+  left: var(--name-col-width, 200px);
+  z-index: 2;
+  width: var(--pl-col-width, 72px);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #334155;
+  border-right: 1px solid #e2e8f0;
+  background: #f8fafc;
+  box-shadow: 4px 0 6px -4px rgba(15, 23, 42, 0.15);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gantt-hours-col {
+  position: sticky;
+  left: calc(var(--name-col-width, 200px) + var(--pl-col-width, 72px));
   z-index: 3;
   width: var(--hours-col-width, 56px);
   flex-shrink: 0;
@@ -139,7 +177,7 @@ body {
 
 .gantt-hours-cell {
   position: sticky;
-  left: var(--name-col-width, 200px);
+  left: calc(var(--name-col-width, 200px) + var(--pl-col-width, 72px));
   z-index: 2;
   width: var(--hours-col-width, 56px);
   flex-shrink: 0;
@@ -288,8 +326,8 @@ body {
     repeating-linear-gradient(to right, transparent 0 279px, #cbd5e1 279px 280px),
     repeating-linear-gradient(to right, transparent 0 39px, #e2e8f0 39px 40px);
   background-repeat: no-repeat;
-  background-size: calc(100% - var(--name-col-width, 200px) - var(--hours-col-width, 56px)) 100%;
-  background-position-x: calc(var(--name-col-width, 200px) + var(--hours-col-width, 56px));
+  background-size: calc(100% - var(--name-col-width, 200px) - var(--pl-col-width, 72px) - var(--hours-col-width, 56px)) 100%;
+  background-position-x: calc(var(--name-col-width, 200px) + var(--pl-col-width, 72px) + var(--hours-col-width, 56px));
 }
 
 .gantt-row {
