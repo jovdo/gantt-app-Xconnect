@@ -123,7 +123,7 @@ body {
   position: sticky;
   left: var(--name-col-width, 200px);
   z-index: 3;
-  width: var(--pl-col-width, 72px);
+  width: var(--pl-col-width, 170px);
   flex-shrink: 0;
   padding: 8px 6px;
   font-size: 0.7rem;
@@ -141,7 +141,7 @@ body {
   position: sticky;
   left: var(--name-col-width, 200px);
   z-index: 2;
-  width: var(--pl-col-width, 72px);
+  width: var(--pl-col-width, 170px);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -159,7 +159,7 @@ body {
 
 .gantt-hours-col {
   position: sticky;
-  left: calc(var(--name-col-width, 200px) + var(--pl-col-width, 72px));
+  left: calc(var(--name-col-width, 200px) + var(--pl-col-width, 170px));
   z-index: 3;
   width: var(--hours-col-width, 56px);
   flex-shrink: 0;
@@ -177,7 +177,7 @@ body {
 
 .gantt-hours-cell {
   position: sticky;
-  left: calc(var(--name-col-width, 200px) + var(--pl-col-width, 72px));
+  left: calc(var(--name-col-width, 200px) + var(--pl-col-width, 170px));
   z-index: 2;
   width: var(--hours-col-width, 56px);
   flex-shrink: 0;
@@ -326,8 +326,8 @@ body {
     repeating-linear-gradient(to right, transparent 0 279px, #cbd5e1 279px 280px),
     repeating-linear-gradient(to right, transparent 0 39px, #e2e8f0 39px 40px);
   background-repeat: no-repeat;
-  background-size: calc(100% - var(--name-col-width, 200px) - var(--pl-col-width, 72px) - var(--hours-col-width, 56px)) 100%;
-  background-position-x: calc(var(--name-col-width, 200px) + var(--pl-col-width, 72px) + var(--hours-col-width, 56px));
+  background-size: calc(100% - var(--name-col-width, 200px) - var(--pl-col-width, 170px) - var(--hours-col-width, 56px)) 100%;
+  background-position-x: calc(var(--name-col-width, 200px) + var(--pl-col-width, 170px) + var(--hours-col-width, 56px));
 }
 
 .gantt-row {

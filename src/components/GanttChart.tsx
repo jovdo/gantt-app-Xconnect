@@ -5,7 +5,7 @@ import TaskRow from './TaskRow';
 
 export const DAY_WIDTH = 40;
 export const HOURS_COL_WIDTH = 56;
-export const PL_COL_WIDTH = 72;
+export const PL_COL_WIDTH = 170;
 const ROW_HEIGHT = 48;
 const PADDING_DAYS = 3;
 /** Minimale zichtbare periode (1 jaar), zodat je eindeloos vooruit kunt plannen */
